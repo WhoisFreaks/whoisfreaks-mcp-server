@@ -16,6 +16,7 @@
 - Corrected the `domainAvailability` description: with suggestions, the list includes the domain asked about, and each name is AVAILABLE or UNAVAILABLE, not true or false
 - `apiKeyUsage` is annotated `openWorldHint: false`: it reads only the caller's own WhoisFreaks account. The other 21 tools stay open-world
 - Every tool's behavior note says that on the hosted server the account can also be the one connected with OAuth
+- `ansible/` deploys from the private repository on git.jfreaks.com. `GIT_USERNAME` and `GIT_TOKEN` (a Gitea token with the `read:repository` scope) are required, and every playbook stops before changing anything when one is missing. A deploy points the machine's existing clone at git.jfreaks.com before pulling
 
 ## [2.1.0] - 2026-11-13
 

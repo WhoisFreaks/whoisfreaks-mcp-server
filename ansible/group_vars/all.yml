@@ -14,8 +14,8 @@ cfg: >-
   {{ dict(setting_names | zip(query('ansible.builtin.env', *setting_names)))
      | combine(dotenv_unquoted | dict2items | selectattr('value') | items2dict) }}
 
-# Secrets (all optional)
-git_username: "{{ cfg.GIT_USERNAME }}"            # git user the server pulls as (empty: the repo is public)
+# Secrets (optional, except the git ones: the repository is private)
+git_username: "{{ cfg.GIT_USERNAME }}"            # git user the server pulls as
 git_token: "{{ cfg.GIT_TOKEN }}"                  # that user's access token
 cf_dns_api_token: "{{ cfg.CF_DNS_API_TOKEN }}"    # Cloudflare: "Zone: DNS - Edit", "Zone: Zone - Read" (empty: DNS is yours to set)
 oauth_billing_server_token: "{{ cfg.BILLING_SERVER_TOKEN }}"  # OAuth sign-in: the secret billing's API key lookup checks
@@ -45,7 +45,7 @@ node_check_url: https://127.0.0.1/health               # on the server itself, t
 node_check_status: 200
 
 # Deployment
-git_host: github.com
+git_host: git.jfreaks.com
 git_branch: master
 git_repos: ["."]  # under code_dir: the one repository
 code_dir: "/home/{{ deploy_user }}/code/whoisfreaks-mcp-server"
@@ -92,7 +92,7 @@ nginx_rate_limit: 10r/s
 nginx_rate_burst: 40
 
 # The repository cloned into code_dir
-git_org_url: "https://{{ git_host }}/WhoisFreaks"
+git_org_url: "https://{{ git_host }}/whoisfreaks"
 git_clone_repos:
   ".": whoisfreaks-mcp-server
 

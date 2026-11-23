@@ -1,21 +1,14 @@
-# Run git on this node, with GIT_USERNAME / GIT_TOKEN from .env when they are set (a public
-# repository needs none):
-#   git_action: check   confirm git_host lets this node read git_branch in each of git_repos
+# Run git on this node, with GIT_USERNAME / GIT_TOKEN from .env (the repository is private;
+# tasks/settings_check.yml has stopped the run if either is missing):
+#   git_action: check   confirm this node can read git_branch of each of git_repos at git_org_url
 #                       (changes nothing)
-#   git_action: pull    in each of git_repos: stash local edits, check out git_branch and pull it
+#   git_action: pull    in each of git_repos: point origin at git_org_url (so a clone made from an
+#                       earlier git host follows it), stash local edits, check out git_branch and pull it
 #                       (fast-forward only: a branch that has diverged from the server stops the run)
 #   git_action: clone   clone git_branch of each of git_clone_repos that isn't there yet
 # The credentials sit in a temporary file only this user can read, which git reads through a
 # credential helper set in the environment (never on a command line or in git config), and the
 # file is removed afterwards even if git fails. Nothing runs in check mode.
-- name: Check the git credentials are both set or both empty
-  ansible.builtin.assert:
-    that: (git_username | length > 0) == (git_token | length > 0)
-    fail_msg: >-
-      Put both GIT_USERNAME and GIT_TOKEN (a {{ git_host }} access token that can read the repo) in ansible/.env, or
-      leave both empty while the repository is public.
-    quiet: true
-
 - name: Run git on the machine
   when: not ansible_check_mode
   block:
@@ -34,7 +27,7 @@
       no_log: true
 
     - name: Check {{ git_host }} lets the machine read {{ git_branch }}
-      ansible.builtin.command: git ls-remote --exit-code --heads origin {{ git_branch }}
+      ansible.builtin.command: git ls-remote --exit-code --heads {{ git_org_url }}/{{ git_clone_repos[item] }}.git {{ git_branch }}
       args:
         chdir: "{{ code_dir }}/{{ item }}"
       environment: &git_env
@@ -49,7 +42,9 @@
       when: git_action == 'check'
 
     - name: Pull {{ git_branch }} of whoisfreaks-mcp-server
-      ansible.builtin.shell: git stash && git checkout {{ git_branch }} && git pull --ff-only
+      ansible.builtin.shell: >-
+        git remote set-url origin {{ git_org_url }}/{{ git_clone_repos[item] }}.git
+        && git stash && git checkout {{ git_branch }} && git pull --ff-only
       args:
         chdir: "{{ code_dir }}/{{ item }}"
       environment: *git_env
