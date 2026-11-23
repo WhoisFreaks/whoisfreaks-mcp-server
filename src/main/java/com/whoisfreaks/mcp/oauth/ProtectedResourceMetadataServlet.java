@@ -16,7 +16,7 @@ import java.io.IOException;
  */
 public class ProtectedResourceMetadataServlet extends HttpServlet {
 
-    private static final String DOCUMENTATION = "https://github.com/WhoisFreaks/whoisfreaks-mcp-server";
+    private static final String DOCUMENTATION = "https://whoisfreaks.com/integrations/third-party/mcp-server";
 
     private final String body;
 

@@ -38,7 +38,7 @@ Every secret, and everything that names our server (its IP and hostname), lives 
 | `MCP_SERVER_USER` | The user Ansible logs in as; `setup.yml` creates it. Empty: `mcp` | optional |
 | `CF_DNS_API_TOKEN` | Secret. Cloudflare token with "Zone: DNS - Edit" and "Zone: Zone - Read". With it, `setup.yml` creates the DNS record. Empty: `setup.yml` doesn't touch DNS, and the record must exist before you run it | optional |
 | `CF_ZONE` | The Cloudflare zone of `MCP_HOSTNAME`: its name (`example.com`) or its Zone ID. Empty: the hostname's last two labels (`mcp.example.com` → `example.com`) | optional |
-| `GIT_USERNAME`, `GIT_TOKEN` | Secret. The git user and access token the server pulls with. Leave both empty while the repository is public | optional |
+| `GIT_USERNAME`, `GIT_TOKEN` | Secret. The git.jfreaks.com user and access token the server pulls and clones with; the repository is private. A token with the "read:repository" scope, from an account that can read `whoisfreaks/whoisfreaks-mcp-server`, is enough. If it's revoked, playbooks stop at the git check | always |
 | `NGINX_DENIED_IPS` | IPs nginx refuses, comma-separated | optional |
 | `OAUTH_ISSUER` | Turns on OAuth sign-in (section 9): the authorization server that signs users in, e.g. `https://auth.example.com`. Empty: API keys only | optional |
 | `BILLING_URL` | Billing's backend, where the server trades access tokens for API keys, e.g. `https://billing-backend.example.com` | with `OAUTH_ISSUER` |
@@ -89,7 +89,7 @@ ansible-playbook deploy.yml
 ```
 
 1. Checks the settings, that the machine is set up and that it can read the repository. It stops here, changing nothing, if one of those fails.
-2. Pulls `master` (fast-forward only) and builds the JAR with Maven. The running version keeps serving meanwhile, and stays running if any of this fails.
+2. Points the server's clone at the repository on git.jfreaks.com, pulls `master` (fast-forward only) and builds the JAR with Maven. The running version keeps serving meanwhile, and stays running if any of this fails.
 3. Keeps the running JAR as `/opt/whoisfreaks-mcp/app.previous.jar`, if it answers `/health`.
 4. Installs the new JAR and restarts the service. **The server is down for the few seconds the restart takes**; there is no second machine to carry the traffic.
 5. Waits up to 2 minutes for `/health` to answer 200. If it doesn't, puts the previous JAR back, restarts and says so.

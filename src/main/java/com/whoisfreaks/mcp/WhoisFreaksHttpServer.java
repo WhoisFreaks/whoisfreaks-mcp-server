@@ -270,7 +270,7 @@ public class WhoisFreaksHttpServer {
                         + "or an '?apiKey=' query parameter."
                         + (oauth ? " In ChatGPT or Codex, install the WhoisFreaks plugin and connect your account instead." : ""));
                 info.put("transport", "streamable-http");
-                info.put("documentation", "https://github.com/WhoisFreaks/whoisfreaks-mcp-server");
+                info.put("documentation", "https://whoisfreaks.com/integrations/third-party/mcp-server");
                 info.put("apiKey", "https://billing.whoisfreaks.com/signup");
                 response.setContentType("application/json");
                 response.setCharacterEncoding("UTF-8");

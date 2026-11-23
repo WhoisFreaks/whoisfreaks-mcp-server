@@ -6,6 +6,16 @@
     fail_msg: Set MCP_HOSTNAME in ansible/.env (README.md, "Settings"). Nothing changed.
     quiet: true
 
+- name: Check the git credentials, which the private repository needs
+  ansible.builtin.assert:
+    that:
+      - git_username | length > 0
+      - git_token | length > 0
+    fail_msg: >-
+      The repository is private: set GIT_USERNAME and GIT_TOKEN (a {{ git_host }} token that can read
+      whoisfreaks-mcp-server) in ansible/.env (README.md, "Settings"). Nothing changed.
+    quiet: true
+
 - name: Check the settings OAuth sign-in needs, since OAUTH_ISSUER is set
   ansible.builtin.assert:
     that:
