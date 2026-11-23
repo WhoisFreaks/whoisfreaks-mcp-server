@@ -318,7 +318,7 @@ Only needed if you want to modify the code or build a custom version.
 **Clone and build:**
 
 ```bash
-git clone https://github.com/whoisfreaks/whoisfreaks-mcp-server.git
+git clone git@git.jfreaks.com:whoisfreaks/whoisfreaks-mcp-server.git
 cd whoisfreaks-mcp-server
 mvn clean package -q
 ```
@@ -808,7 +808,6 @@ Check the SSL certificate for github.com — who issued it and when does it expi
 | `port 3100 already in use` | Another process on port 3100 | Stop it: `docker rm -f whoisfreaks-mcp` then retry |
 | `no such image` | Image not pulled yet | Run `docker pull whoisfreaks/mcp-server:latest` first |
 | Claude Desktop: tools not appearing with Docker config | Docker not in PATH seen by the app | Use the full Docker path: `/usr/local/bin/docker` as the `command` |
-| `lstat deploy: no such file or directory` (CI/CD) | Relative path issue in GitHub Actions | Use `${{ github.workspace }}/deploy/Dockerfile` for absolute paths |
 | Gateway `connection refused` on port 3100 | Container not running or port not mapped | Run `docker ps` — ensure `-p 3100:3100` is in the run command |
 | `504` / timeouts behind Nginx | Nginx proxy timeout shorter than a slow lookup | Add `proxy_read_timeout 300s;` and `proxy_buffering off;` to your Nginx location block |
 
@@ -832,4 +831,4 @@ Check the SSL certificate for github.com — who issued it and when does it expi
 - **API Key & Billing:** https://whoisfreaks.com/billing
 - **MCP Protocol Specification:** https://modelcontextprotocol.io
 - **MCP Inspector (test tool):** `npx @modelcontextprotocol/inspector`
-- **Issues & Support:** Open an issue on GitHub
+- **Issues & Support:** support@whoisfreaks.com

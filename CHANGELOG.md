@@ -17,6 +17,10 @@
 - `apiKeyUsage` is annotated `openWorldHint: false`: it reads only the caller's own WhoisFreaks account. The other 21 tools stay open-world
 - Every tool's behavior note says that on the hosted server the account can also be the one connected with OAuth
 - `ansible/` deploys from the private repository on git.jfreaks.com. `GIT_USERNAME` and `GIT_TOKEN` (a Gitea token with the `read:repository` scope) are required, and every playbook stops before changing anything when one is missing. A deploy points the machine's existing clone at git.jfreaks.com before pulling
+- The server's documentation link, in `GET /` and in the OAuth protected-resource metadata, points to https://whoisfreaks.com/integrations/third-party/mcp-server instead of the GitHub repository, and `server.json` no longer names a source repository
+
+### Removed
+- `glama.json` and `smithery.yaml`, which only served directories that read the GitHub repository
 
 ## [2.1.0] - 2026-11-13
 
