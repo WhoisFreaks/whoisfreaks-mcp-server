@@ -18,10 +18,12 @@
       register: git_credentials_file
 
     - name: Write the git credentials into it
+      # No '\n' at the end: Ansible writes it as a backslash and an n, which git then reads as part of
+      # the host, so the credentials never match. git reads the line without one.
       ansible.builtin.copy:
         content: >-
           {{ ('https://' ~ git_username | urlencode | replace('/', '%2F') ~ ':' ~ git_token | urlencode | replace('/', '%2F')
-              ~ '@' ~ git_host ~ '\n') if git_username | length > 0 else '' }}
+              ~ '@' ~ git_host) if git_username | length > 0 else '' }}
         dest: "{{ git_credentials_file.path }}"
         mode: "0600"
       no_log: true

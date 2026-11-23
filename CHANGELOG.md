@@ -22,6 +22,9 @@
 ### Removed
 - `glama.json` and `smithery.yaml`, which only served directories that read the GitHub repository
 
+### Fixed
+- `ansible/` can pull from a private repository: the git credentials file ended in a literal backslash and n instead of a newline, so git never matched the host and asked for a username, which fails with prompts off
+
 ## [2.1.0] - 2026-11-13
 
 Brought in line with the WhoisFreaks OpenAPI spec (version 2026-11-13.3).
