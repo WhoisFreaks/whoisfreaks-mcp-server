@@ -26,39 +26,5 @@
         }
       ]
     }
-  ],
-  "packages": [
-    {
-      "registryType": "oci",
-      "identifier": "docker.io/whoisfreaks/mcp-server:2.1.0",
-      "transport": {
-        "type": "stdio"
-      },
-      "runtimeArguments": [
-        {
-          "type": "named",
-          "name": "--entrypoint",
-          "value": "java"
-        }
-      ],
-      "packageArguments": [
-        {
-          "type": "positional",
-          "value": "-jar"
-        },
-        {
-          "type": "positional",
-          "value": "app.jar"
-        }
-      ],
-      "environmentVariables": [
-        {
-          "name": "WHOISFREAKS_API_KEY",
-          "description": "Your WhoisFreaks API key. Get one free at https://billing.whoisfreaks.com/signup",
-          "isRequired": true,
-          "isSecret": true
-        }
-      ]
-    }
   ]
 }
