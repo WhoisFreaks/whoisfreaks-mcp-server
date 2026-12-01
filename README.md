@@ -10,7 +10,7 @@ Every user brings their **own WhoisFreaks API key**. The server stores no key an
 
 ## Table of Contents
 
-1. [Tools Reference (22 tools)](#tools-reference)
+1. [Tools Reference (28 tools)](#tools-reference)
 2. [Connect](#connect)
 3. [Signing In with OAuth](#signing-in-with-oauth)
 4. [Platform Integration](#platform-integration)
@@ -40,8 +40,8 @@ Every user brings their **own WhoisFreaks API key**. The server stores no key an
 |------|-------------|
 | `dnsLookup` | Live DNS records — A, AAAA, MX, NS, CNAME, SOA, TXT, SPF, or all — and PTR records for an IP |
 | `bulkDnsLookup` | Live DNS records for up to 100 domains and 100 IPs in one request |
-| `dnsHistory` | Historical DNS records with full change timeline |
-| `reverseDnsLookup` | Find all domains pointing to a given IP or range, mail server or nameserver |
+| `dnsHistory` | Historical DNS records, each with first and last seen dates, sortable |
+| `reverseDnsLookup` | Find all domains pointing to a given IP or range, mail server or nameserver (count capped at 10,000) |
 
 ### IP Intelligence Tools
 | Tool | Description |
@@ -67,6 +67,20 @@ Every user brings their **own WhoisFreaks API key**. The server stores no key an
 | `sslLookup` | SSL/TLS certificate details — issuer, expiry, SANs, chain, and raw output |
 
 
+### Contact & Fraud Tools
+| Tool | Description |
+|------|-------------|
+| `contactDetails` | Emails, phone and fax numbers a website publishes for itself, with the page each was found on |
+| `signupFraudCheck` | Allow, review or block verdict for a signup's email, IP and country, with a risk score and reasons |
+
+### Domain List & Database Status Tools
+| Tool | Description |
+|------|-------------|
+| `newlyRegisteredDomains` | Domains registered on a day (gTLDs, ccTLDs or both), filterable by extension (needs a data subscription) |
+| `droppedDomains` | Domains that dropped on a day, filterable by extension (needs a data subscription) |
+| `databaseFileStatus` | Latest and earliest available date of every downloadable file and feed (costs nothing) |
+| `snapshotStatus` | Date and file name of the current full database snapshot (costs nothing) |
+
 ### Account Tools
 | Tool | Description |
 |------|-------------|
@@ -74,7 +88,7 @@ Every user brings their **own WhoisFreaks API key**. The server stores no key an
 
 The API's key rotation endpoint has no tool on purpose: it would replace the key the MCP client uses and hand the new one to the AI. Rotate keys in the [billing dashboard](https://billing.whoisfreaks.com/).
 
-The tools call the endpoints of the WhoisFreaks OpenAPI spec and cost the same credits as calling the [API](https://whoisfreaks.com/documentation) directly; the [credit usage page](https://whoisfreaks.com/documentation/credit-usage) lists them. Bulk tools cost credits for each item.
+The tools call the endpoints of the WhoisFreaks OpenAPI spec and cost the same credits as calling the [API](https://whoisfreaks.com/documentation) directly; the [credit usage page](https://whoisfreaks.com/documentation/credit-usage) lists them. Bulk tools cost credits for each item. `newlyRegisteredDomains` and `droppedDomains` count against the account's data subscription instead, and return up to 1,000 domains per call with paging.
 
 ---
 
@@ -200,6 +214,15 @@ Is suspicious-login-portal.com safe? Give me a verdict. (domain reputation)
 # Bulk
 Get the WHOIS records of these 20 domains and list their registrars and expiry dates.
 Which of these IPs from my logs are VPNs, proxies or Tor exit nodes?
+
+# Contacts & Fraud
+What emails and phone numbers does cloudflare.com publish?
+Is a signup from jane.doe+test@quickmail-hub.xyz on IP 185.220.101.4 likely fake?
+
+# Domain Lists & Database Status
+Which .io domains were registered yesterday?
+Did any .com domains containing "paypal" drop today?
+When was the latest IP to city database snapshot published?
 
 # Account
 How many credits do I have left on my WhoisFreaks key?

@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+- `contactDetails` (Contact Details API, `/v1.0/contact-details`): the emails, phone and fax numbers a website publishes for itself
+- `signupFraudCheck` (Signup Fraud Detection API, `POST /v1.0/signup/fraud`): allow, review or block verdict for a signup's email, IP and country
+- `newlyRegisteredDomains` (`/v3.1/domains/newly`, `/newly/gtld`, `/newly/cctld`) and `droppedDomains` (`/v3.1/domains/dropped`) on files.whoisfreaks.com, filterable by `tlds`, returning up to 1,000 domains per call with `offset` paging and the list's total
+- `databaseFileStatus` (`/v3.4/status`) and `snapshotStatus` (`/v3.3/status/snapshot/{domains/whois|domains/dns|subdomains|ip/whois|asn/whois|ip/country|ip/city|ip/security}`), which need no credits and are annotated `openWorldHint: false`
 - `server.json` for the Official MCP Registry (`io.github.WhoisFreaks/whoisfreaks-mcp-server`), listing the hosted server and the Docker image
 - The release workflow publishes every release to the registry, and can be run by hand to publish the current version without a release
 - The Docker image carries the `io.modelcontextprotocol.server.name` label the registry checks
@@ -12,9 +16,11 @@
 - `ansible/` serves OpenAI's domain verification token at `/.well-known/openai-apps-challenge` when `OPENAI_APPS_CHALLENGE` is set in its `.env`, for connecting the server in OpenAI's plugin portal
 
 ### Changed
+- `dnsHistory` uses `/v2.3/dns/historical`: each record has `firstSeen` and `lastSeen`, results can be sorted (`sort`, `sortBy`), and a lookup that runs out of time returns HTTP 408 instead of an empty list
+- `reverseDnsLookup` uses `/v2.3/dns/reverse`: `sort` and `sortBy` now take effect, and the total stops counting at 10,000 (`totalRecordsCapped`)
 - `dnsLookup` says a domain's SPF policy comes back as an SPF entry (type 99) although it's published as a TXT record, and that records reached through a CNAME, such as a Microsoft 365 DKIM key, come back under the target's name. `domainReputation` says its DKIM check probes only a few selectors and can miss a key that exists
 - Corrected the `domainAvailability` description: with suggestions, the list includes the domain asked about, and each name is AVAILABLE or UNAVAILABLE, not true or false
-- `apiKeyUsage` is annotated `openWorldHint: false`: it reads only the caller's own WhoisFreaks account. The other 21 tools stay open-world
+- `apiKeyUsage` is annotated `openWorldHint: false`: it reads only the caller's own WhoisFreaks account. The other tools stay open-world
 - Every tool's behavior note says that on the hosted server the account can also be the one connected with OAuth
 - `ansible/` deploys from the private repository on git.jfreaks.com. `GIT_USERNAME` and `GIT_TOKEN` (a Gitea token with the `read:repository` scope) are required, and every playbook stops before changing anything when one is missing. A deploy points the machine's existing clone at git.jfreaks.com before pulling
 - The server's documentation link, in `GET /` and in the OAuth protected-resource metadata, points to https://whoisfreaks.com/integrations/third-party/mcp-server instead of the GitHub repository, and `server.json` no longer names a source repository

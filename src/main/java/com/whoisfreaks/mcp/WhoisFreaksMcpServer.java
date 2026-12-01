@@ -4,8 +4,10 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.whoisfreaks.mcp.oauth.OAuthSettings;
 import com.whoisfreaks.mcp.tools.AccountTools;
+import com.whoisfreaks.mcp.tools.ContactTools;
 import com.whoisfreaks.mcp.tools.DnsTools;
 import com.whoisfreaks.mcp.tools.DomainTools;
+import com.whoisfreaks.mcp.tools.FeedTools;
 import com.whoisfreaks.mcp.tools.IpTools;
 import com.whoisfreaks.mcp.tools.IpWhoisTools;
 import com.whoisfreaks.mcp.tools.SslTools;
@@ -78,6 +80,8 @@ public class WhoisFreaksMcpServer {
         allTools.addAll(new DomainTools(services).specs());    // domainAvailability, bulkDomainAvailability, subdomainLookup,
                                                                // domainDiscovery, subdomainTyposquatting, domainReputation
         allTools.addAll(new SslTools(services).specs());       // sslLookup
+        allTools.addAll(new ContactTools(services).specs());   // contactDetails, signupFraudCheck
+        allTools.addAll(new FeedTools(services).specs());      // newlyRegisteredDomains, droppedDomains, databaseFileStatus, snapshotStatus
         allTools.addAll(new AccountTools(services).specs());   // apiKeyUsage
         return allTools.stream().map(WhoisFreaksMcpServer::withBehaviorInfo).toList();
     }
@@ -167,16 +171,35 @@ public class WhoisFreaksMcpServer {
             found (HTTP 404), or rate limit reached (HTTP 429).""";
 
     /** Tools whose behaviour differs from BEHAVIOR_NOTE. */
+    private static final String STATUS_NOTE = """
+
+            Behavior: read-only. Reads the publishing status of WhoisFreaks database files; it needs no API \
+            credits from your WhoisFreaks account (identified by the WHOISFREAKS_API_KEY environment variable \
+            or, on the hosted server, by the API key sent with the request or the account connected with \
+            OAuth) and changes nothing. If the call fails the result is a short message instead of data.""";
+
+    private static final String DATA_FEED_NOTE = """
+
+            Behavior: read-only. Makes one request to the WhoisFreaks data feed API for your WhoisFreaks \
+            account (identified by the WHOISFREAKS_API_KEY environment variable or, on the hosted server, by \
+            the API key sent with the request or the account connected with OAuth) and counts against that \
+            account's data subscription; nothing is created or changed. If the call fails, the result is a \
+            short message instead of data, for example: key invalid or no data subscription (HTTP 401), no \
+            file for that date (HTTP 404), or rate limit reached (HTTP 429).""";
+
     private static final Map<String, String> BEHAVIOR_NOTES = Map.of(
             "apiKeyUsage", """
 
             Behavior: read-only. Reads the usage of your WhoisFreaks account's API key (identified by the \
             WHOISFREAKS_API_KEY environment variable or, on the hosted server, by the API key sent with the \
             request or the account connected with OAuth); it looks nothing up and changes nothing. If the \
-            key is invalid the result is a short message (HTTP 401) instead of data.""");
+            key is invalid the result is a short message (HTTP 401) instead of data.""",
+            "newlyRegisteredDomains", DATA_FEED_NOTE,
+            "droppedDomains", DATA_FEED_NOTE,
+            "databaseFileStatus", STATUS_NOTE,
+            "snapshotStatus", STATUS_NOTE);
 
-    /** Tools that only read the caller's own WhoisFreaks account, not open-ended internet data. */
-    private static final Set<String> ACCOUNT_TOOLS = Set.of("apiKeyUsage");
+    private static final Set<String> ACCOUNT_TOOLS = Set.of("apiKeyUsage", "databaseFileStatus", "snapshotStatus");
 
     private static final Map<String, String> TITLES = Map.ofEntries(
             Map.entry("liveWhoisLookup", "Live WHOIS lookup"),
@@ -200,7 +223,13 @@ public class WhoisFreaksMcpServer {
             Map.entry("subdomainTyposquatting", "Subdomain typosquatting search"),
             Map.entry("domainReputation", "Domain reputation check"),
             Map.entry("sslLookup", "SSL certificate lookup"),
-            Map.entry("apiKeyUsage", "API key usage"));
+            Map.entry("apiKeyUsage", "API key usage"),
+            Map.entry("contactDetails", "Website contact details"),
+            Map.entry("signupFraudCheck", "Signup fraud check"),
+            Map.entry("newlyRegisteredDomains", "Newly registered domains"),
+            Map.entry("droppedDomains", "Dropped domains"),
+            Map.entry("databaseFileStatus", "Database file status"),
+            Map.entry("snapshotStatus", "Database snapshot status"));
 
     /**
      * Adds a human-readable title, MCP tool annotations (read-only, non-destructive, and
