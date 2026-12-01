@@ -199,6 +199,16 @@ public class DnsTools {
                       "minimum": 1,
                       "description": "Page number for paginated results. Default: 1"
                     },
+                    "sort": {
+                      "type": "string",
+                      "enum": ["asc", "desc"],
+                      "description": "Sort the records by sortBy, ascending or descending. Omit for unsorted results."
+                    },
+                    "sortBy": {
+                      "type": "string",
+                      "enum": ["firstSeen", "lastSeen"],
+                      "description": "Date that sort orders by. Only used together with sort. Default: lastSeen"
+                    },
                     "format": {
                       "type": "string",
                       "enum": ["json", "xml"],
@@ -216,8 +226,10 @@ public class DnsTools {
                         Use this for investigations and migrations: earlier hosting IPs (for example the origin IP behind a CDN),
                         past mail servers, or name server changes. For the current records only use dnsLookup. For ownership
                         changes use whoisHistory.
-                        Costs 2 credits per page. Returns past records with the dates they were observed. Results are paginated:
-                        raise page to get more, and filter by type to reduce output.
+                        Costs 2 credits per page. Returns past records, each with the dates it was first and last seen; sort=desc
+                        with sortBy=lastSeen puts the most recent first. Results are paginated: raise page to get more, and filter
+                        by type to reduce output. A lookup that runs out of time returns a timeout (HTTP 408), so an empty list
+                        really means no recorded history.
                         """,
                         schema),
                 (context, request) -> {
@@ -225,7 +237,8 @@ public class DnsTools {
                     String domain = str(args, "domainName");
                     if (domain == null) return result("Error: 'domainName' is required.");
                     Integer page = args.get("page") instanceof Number n ? n.intValue() : null;
-                    return result(services.apply(context).dnsHistory(domain, str(args, "type"), page, str(args, "format")));
+                    return result(services.apply(context).dnsHistory(domain, str(args, "type"), page,
+                            str(args, "sort"), str(args, "sortBy"), str(args, "format")));
                 }
         );
     }
@@ -289,7 +302,8 @@ public class DnsTools {
                         exact=false (the default) enables '*' wildcard matching, for example *.cloudflare.com. sort=desc with
                         sortBy=lastSeen puts the most recently seen domains first.
                         Costs 5 credits per page of up to 100 domains. Popular IPs and name servers can match millions of
-                        domains, so use page and stop once you have enough.
+                        domains, so use page and stop once you have enough. The total stops counting at 10,000: when
+                        totalRecordsCapped is true there are more matches than totalRecords says.
                         """,
                         schema),
                 (context, request) -> {

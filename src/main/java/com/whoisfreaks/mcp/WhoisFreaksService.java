@@ -17,8 +17,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * HTTP client for the WhoisFreaks public REST API (api.whoisfreaks.com), following the OpenAPI spec
- * published at whoisfreaks.com (version 2026-11-13.3).
+ * HTTP client for the WhoisFreaks public REST API (api.whoisfreaks.com) and the data feed and status
+ * endpoints on files.whoisfreaks.com, following the OpenAPI spec published at whoisfreaks.com
+ * (version 2026-11-18.1).
  *
  * All methods return a formatted String suitable for MCP tool responses.
  * Uses Java 11+ built-in HttpClient — no extra dependencies required.
@@ -26,6 +27,9 @@ import java.util.Map;
 public class WhoisFreaksService {
 
     private static final String BASE = "https://api.whoisfreaks.com";
+    private static final String FILES = "https://files.whoisfreaks.com";
+
+    public static final int DOMAIN_LIST_MAX = 1000;
 
     // Sent with every request so the API can tell that it comes from the MCP server: the caller's
     // own IP address never reaches the API through this server, only this machine's does.
@@ -130,7 +134,7 @@ public class WhoisFreaksService {
     }
 
     // =========================================================================
-    // DNS APIs  (/v2.0/dns/live, /v2.0/dns/historical, /v2.1/dns/reverse, /v2.0/dns/bulk/live)
+    // DNS APIs  (/v2.0/dns/live, /v2.3/dns/historical, /v2.3/dns/reverse, /v2.0/dns/bulk/live)
     // =========================================================================
 
     /**
@@ -156,12 +160,14 @@ public class WhoisFreaksService {
      * Historical DNS lookup.
      * type: all, or a comma-separated list such as a,mx,ns (A, AAAA, MX, NS, CNAME, SOA, TXT)
      */
-    public String dnsHistory(String domainName, String type, Integer page, String format) {
-        StringBuilder url = new StringBuilder(BASE + "/v2.0/dns/historical"
+    public String dnsHistory(String domainName, String type, Integer page, String sort, String sortBy, String format) {
+        StringBuilder url = new StringBuilder(BASE + "/v2.3/dns/historical"
                 + "?apiKey=" + enc(apiKey)
                 + "&domainName=" + enc(domainName)
                 + "&type=" + enc(def(type, "all")));
-        if (page != null) url.append("&page=").append(page);
+        if (page != null)     url.append("&page=").append(page);
+        if (notBlank(sort))   url.append("&sort=").append(enc(sort));
+        if (notBlank(sortBy)) url.append("&sortBy=").append(enc(sortBy));
         url.append("&format=").append(def(format, "json"));
         return get("DNS History [" + def(type, "all") + "]: " + domainName, url.toString(), format);
     }
@@ -174,7 +180,7 @@ public class WhoisFreaksService {
     public String reverseDns(String value, String type, Boolean exact, Integer page,
                              String sort, String sortBy, String format) {
         String recordType = def(type, "a").toLowerCase(Locale.ROOT);
-        StringBuilder url = new StringBuilder(BASE + "/v2.1/dns/reverse"
+        StringBuilder url = new StringBuilder(BASE + "/v2.3/dns/reverse"
                 + "?apiKey=" + enc(apiKey)
                 + "&value=" + enc(value)
                 + "&type=" + enc(recordType));
@@ -355,6 +361,82 @@ public class WhoisFreaksService {
         return get(title + (notBlank(keyword) ? keyword : pattern), url.toString(), null, LONG_TIMEOUT);
     }
 
+    public String contactDetails(String domainName, String type, Integer page) {
+        StringBuilder url = new StringBuilder(BASE + "/v1.0/contact-details"
+                + "?apiKey=" + enc(apiKey)
+                + "&domainName=" + enc(domainName));
+        if (notBlank(type)) url.append("&type=").append(enc(type.toLowerCase(Locale.ROOT)));
+        if (page != null)   url.append("&page=").append(page);
+        return get("Contact Details: " + domainName, url.toString(), null);
+    }
+
+    public String signupFraud(String email, String ip, String country, Boolean deepSearch) {
+        String url = BASE + "/v1.0/signup/fraud"
+                + "?apiKey=" + enc(apiKey);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("email", email);
+        if (notBlank(ip))      body.put("ip", ip);
+        if (notBlank(country)) body.put("country", country);
+        if (deepSearch != null) body.put("deep_search", deepSearch);
+        return post("Signup Fraud Check: " + email, url, body, null);
+    }
+
+    public String newlyRegisteredDomains(String scope, String date, String tlds, Integer offset, Integer limit) {
+        String path = switch (def(scope, "all").toLowerCase(Locale.ROOT)) {
+            case "gtld" -> "/v3.1/domains/newly/gtld";
+            case "cctld" -> "/v3.1/domains/newly/cctld";
+            default -> "/v3.1/domains/newly";
+        };
+        String title = "Newly Registered Domains" + (path.endsWith("newly") ? "" : " [" + scope.toLowerCase(Locale.ROOT) + "]")
+                + label(date, tlds);
+        return domainList(title, path, date, tlds, offset, limit);
+    }
+
+    public String droppedDomains(String date, String tlds, Integer offset, Integer limit) {
+        return domainList("Dropped Domains" + label(date, tlds), "/v3.1/domains/dropped", date, tlds, offset, limit);
+    }
+
+    private String domainList(String title, String path, String date, String tlds, Integer offset, Integer limit) {
+        StringBuilder url = new StringBuilder(FILES + path
+                + "?apiKey=" + enc(apiKey));
+        if (notBlank(date)) url.append("&date=").append(enc(date));
+        if (notBlank(tlds)) url.append("&tlds=").append(enc(tlds.replace(" ", "")));
+        return send(title, request(url.toString(), null, LONG_TIMEOUT),
+                body -> page(body, offset == null ? 0 : Math.max(0, offset),
+                        limit == null ? 100 : Math.max(1, Math.min(DOMAIN_LIST_MAX, limit))));
+    }
+
+    private static String page(String body, int offset, int limit) throws Exception {
+        JsonNode list = mapper.readTree(body);
+        if (!list.isArray()) return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(list);
+        int total = list.size();
+        List<String> domains = new java.util.ArrayList<>();
+        for (int i = offset; i < total && domains.size() < limit; i++) domains.add(list.get(i).asText());
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("totalDomains", total);
+        out.put("offset", offset);
+        out.put("returned", domains.size());
+        if (offset + domains.size() < total) out.put("nextOffset", offset + domains.size());
+        out.put("domains", domains);
+        return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(out);
+    }
+
+    private static String label(String date, String tlds) {
+        String when = notBlank(date) ? date : "latest";
+        return ": " + when + (notBlank(tlds) ? ", " + tlds.replace(" ", "") : "");
+    }
+
+    public static final List<String> SNAPSHOTS = List.of(
+            "domains/whois", "domains/dns", "subdomains", "ip/whois", "asn/whois", "ip/country", "ip/city", "ip/security");
+
+    public String databaseFileStatus() {
+        return get("Database File Status", FILES + "/v3.4/status", null);
+    }
+
+    public String snapshotStatus(String snapshot) {
+        return get("Snapshot Status: " + snapshot, FILES + "/v3.3/status/snapshot/" + snapshot, null);
+    }
+
     // =========================================================================
     // Account API  (/v1.0/whoisapi/usage)
     // =========================================================================
@@ -375,18 +457,26 @@ public class WhoisFreaksService {
     }
 
     private String get(String title, String url, String format, Duration timeout) {
-        return send(title, HttpRequest.newBuilder()
-                .uri(URI.create(url + APP_PARAM))
+        return send(title, request(url, format, timeout));
+    }
+
+    private static HttpRequest request(String url, String format, Duration timeout) {
+        return HttpRequest.newBuilder()
+                .uri(URI.create(withApp(url)))
                 .timeout(timeout)
                 .header("Accept", accept(format))
                 .GET()
-                .build());
+                .build();
+    }
+
+    private static String withApp(String url) {
+        return url.contains("?") ? url + APP_PARAM : url + "?" + APP_PARAM.substring(1);
     }
 
     private String post(String title, String url, Map<String, Object> body, String format) {
         try {
             return send(title, HttpRequest.newBuilder()
-                    .uri(URI.create(url + APP_PARAM))
+                    .uri(URI.create(withApp(url)))
                     .timeout(LONG_TIMEOUT)
                     .header("Accept", accept(format))
                     .header("Content-Type", "application/json")
@@ -397,9 +487,25 @@ public class WhoisFreaksService {
         }
     }
 
+    @FunctionalInterface
+    private interface BodyFormatter {
+        String format(String body) throws Exception;
+    }
+
     private String send(String title, HttpRequest request) {
+        return send(title, request, null);
+    }
+
+    private String send(String title, HttpRequest request, BodyFormatter formatter) {
         try {
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            if (formatter != null && response.statusCode() < 300) {
+                try {
+                    return title + "\n\n" + formatter.format(response.body());
+                } catch (Exception e) {
+                    return title + "\n\n" + shorten(response.body());
+                }
+            }
             return formatResponse(title, response.statusCode(), response.body(), response.headers());
         } catch (java.net.http.HttpTimeoutException e) {
             return title + "\n\nError: the WhoisFreaks API did not answer within "
