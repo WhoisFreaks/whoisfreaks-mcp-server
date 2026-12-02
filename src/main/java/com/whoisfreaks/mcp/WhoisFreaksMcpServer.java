@@ -166,9 +166,9 @@ public class WhoisFreaksMcpServer {
             (identified by the WHOISFREAKS_API_KEY environment variable or, on the hosted server, by the \
             API key sent with the request or the account connected with OAuth) and uses that account's API \
             credits; nothing is created or changed. \
-            If the call fails, the result is a short message instead of data, for example: key invalid, \
-            or plan or credits used up (HTTP 401), domain extension not supported (HTTP 403), no data \
-            found (HTTP 404), or rate limit reached (HTTP 429).""";
+            If the call fails, the result is a short message instead of data, for example: the API key \
+            was refused (invalid, or plan or credits used up) with what to do next, domain extension not \
+            supported (HTTP 403), no data found (HTTP 404), or rate limit reached (HTTP 429).""";
 
     /** Tools whose behaviour differs from BEHAVIOR_NOTE. */
     private static final String STATUS_NOTE = """
@@ -184,8 +184,9 @@ public class WhoisFreaksMcpServer {
             account (identified by the WHOISFREAKS_API_KEY environment variable or, on the hosted server, by \
             the API key sent with the request or the account connected with OAuth) and counts against that \
             account's data subscription; nothing is created or changed. If the call fails, the result is a \
-            short message instead of data, for example: key invalid or no data subscription (HTTP 401), no \
-            file for that date (HTTP 404), or rate limit reached (HTTP 429).""";
+            short message instead of data, for example: the API key was refused (invalid, or no data \
+            subscription) with what to do next, no file for that date (HTTP 404), or rate limit reached \
+            (HTTP 429).""";
 
     private static final Map<String, String> BEHAVIOR_NOTES = Map.of(
             "apiKeyUsage", """
@@ -193,7 +194,7 @@ public class WhoisFreaksMcpServer {
             Behavior: read-only. Reads the usage of your WhoisFreaks account's API key (identified by the \
             WHOISFREAKS_API_KEY environment variable or, on the hosted server, by the API key sent with the \
             request or the account connected with OAuth); it looks nothing up and changes nothing. If the \
-            key is invalid the result is a short message (HTTP 401) instead of data.""",
+            key is refused the result is a short message saying why instead of data.""",
             "newlyRegisteredDomains", DATA_FEED_NOTE,
             "droppedDomains", DATA_FEED_NOTE,
             "databaseFileStatus", STATUS_NOTE,
