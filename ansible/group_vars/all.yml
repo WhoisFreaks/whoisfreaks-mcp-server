@@ -9,7 +9,8 @@ dotenv: >-
 dotenv_unquoted: >-
   {{ dict(dotenv.keys() | zip(dotenv.values() | map('regex_replace', '^([\x27"])(.*)\1$', '\2'))) }}
 setting_names: [MCP_SERVER_IP, MCP_SERVER_USER, MCP_HOSTNAME, CF_DNS_API_TOKEN, CF_ZONE, GIT_USERNAME, GIT_TOKEN,
-                NGINX_DENIED_IPS, OAUTH_ISSUER, BILLING_URL, BILLING_SERVER_TOKEN, OPENAI_APPS_CHALLENGE]
+                NGINX_DENIED_IPS, OAUTH_ISSUER, BILLING_URL, BILLING_SERVER_TOKEN, GATEWAY_AUTH_KEY,
+                OPENAI_APPS_CHALLENGE]
 cfg: >-
   {{ dict(setting_names | zip(query('ansible.builtin.env', *setting_names)))
      | combine(dotenv_unquoted | dict2items | selectattr('value') | items2dict) }}
@@ -19,6 +20,7 @@ git_username: "{{ cfg.GIT_USERNAME }}"            # git user the server pulls as
 git_token: "{{ cfg.GIT_TOKEN }}"                  # that user's access token
 cf_dns_api_token: "{{ cfg.CF_DNS_API_TOKEN }}"    # Cloudflare: "Zone: DNS - Edit", "Zone: Zone - Read" (empty: DNS is yours to set)
 oauth_billing_server_token: "{{ cfg.BILLING_SERVER_TOKEN }}"  # OAuth sign-in: the secret billing's API key lookup checks
+gateway_auth_key: "{{ cfg.GATEWAY_AUTH_KEY | trim }}"  # the API gateway's own key (X-App-Auth), so it trusts this server
 
 # Our server
 mcp_hostname: "{{ cfg.MCP_HOSTNAME }}"     # the address users connect to: https://<MCP_HOSTNAME>/mcp

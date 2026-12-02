@@ -43,6 +43,7 @@ Every secret, and everything that names our server (its IP and hostname), lives 
 | `OAUTH_ISSUER` | Turns on OAuth sign-in (section 9): the authorization server that signs users in, e.g. `https://auth.example.com`. Empty: API keys only | optional |
 | `BILLING_URL` | Billing's backend, where the server trades access tokens for API keys, e.g. `https://billing-backend.example.com` | with `OAUTH_ISSUER` |
 | `BILLING_SERVER_TOKEN` | Secret. Shared with billing for that trade (billing's `oauth.mcp-server-token`); letters and digits only | with `OAUTH_ISSUER` |
+| `GATEWAY_AUTH_KEY` | Secret. The API gateway's own key (its `gateway.auth.key`, Vault's `gateway.api.servers.access.token`), sent as `X-App-Auth` so the gateway trusts this server's lookups. Without it the gateway blocks free accounts after the first one for sharing this server's IP | with `OAUTH_ISSUER` |
 | `OPENAI_APPS_CHALLENGE` | The domain verification token OpenAI's plugin portal shows when you connect the server (section 10). Empty: nginx doesn't serve it | optional |
 
 `inventory.py` builds the inventory (one host, `mcp`) from `MCP_SERVER_IP` and `MCP_SERVER_USER`. On the server, git credentials (when set) sit in a temporary file only the login user can read, removed after each git command. No playbook prints a secret.

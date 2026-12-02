@@ -35,6 +35,13 @@ public class WhoisFreaksService {
     // own IP address never reaches the API through this server, only this machine's does.
     private static final String APP_PARAM = "&app=mcp-server";
 
+    // The gateway's own key (its gateway.auth.key, from Vault's gateway.api.servers.access.token), sent as
+    // X-App-Auth so the API gateway can tell this server's requests from anyone who adds app=mcp-server.
+    // It then skips its check against many free keys from one IP, which every signed-in user's lookups
+    // here would trip. Only sent to api.whoisfreaks.com: files.whoisfreaks.com is another server.
+    static final String APP_AUTH_HEADER = "X-App-Auth";
+    private static final String GATEWAY_AUTH_KEY = System.getenv("GATEWAY_AUTH_KEY");
+
     /** Most items a bulk endpoint takes in one request. */
     public static final int BULK_LIMIT = 100;
 
@@ -461,12 +468,20 @@ public class WhoisFreaksService {
     }
 
     private static HttpRequest request(String url, String format, Duration timeout) {
-        return HttpRequest.newBuilder()
+        return withGatewayAuth(HttpRequest.newBuilder(), url, GATEWAY_AUTH_KEY)
                 .uri(URI.create(withApp(url)))
                 .timeout(timeout)
                 .header("Accept", accept(format))
                 .GET()
                 .build();
+    }
+
+    /** Adds X-App-Auth with the gateway's key to a request for the API gateway, when the key is set. */
+    static HttpRequest.Builder withGatewayAuth(HttpRequest.Builder builder, String url, String key) {
+        if (key != null && !key.isBlank() && url.startsWith(BASE + "/")) {
+            builder.header(APP_AUTH_HEADER, key.trim());
+        }
+        return builder;
     }
 
     private static String withApp(String url) {
@@ -475,7 +490,7 @@ public class WhoisFreaksService {
 
     private String post(String title, String url, Map<String, Object> body, String format) {
         try {
-            return send(title, HttpRequest.newBuilder()
+            return send(title, withGatewayAuth(HttpRequest.newBuilder(), url, GATEWAY_AUTH_KEY)
                     .uri(URI.create(withApp(url)))
                     .timeout(LONG_TIMEOUT)
                     .header("Accept", accept(format))
