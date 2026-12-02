@@ -20,7 +20,7 @@ jobs:
       - name: Check commit message for 'new-release'
         id: check
         env:
-          MSG: ${{ github.event.head_commit.message }}
+          MSG: ${{ join(github.event.commits.*.message, ' ') }}
         run: |
           if echo "$MSG" | grep -q "new-release"; then
             echo "should-release=true" >> "$GITHUB_OUTPUT"
