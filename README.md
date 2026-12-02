@@ -240,7 +240,7 @@ Check the SSL certificate for github.com — who issued it and when does it expi
 | Problem | Cause | Fix |
 |---------|-------|-----|
 | `No WhoisFreaks API key was sent` | Client sent no key | Add `Authorization: Bearer your-key`, an `X-API-Key` header, or `?apiKey=your-key` to the URL, then reconnect |
-| `Unauthorized (HTTP 401)` | Invalid or inactive API key, or the plan, credits or surcharge limit are used up | The message includes the API's own reason. Check the key and usage at whoisfreaks.com/billing, or ask the assistant to run `apiKeyUsage` |
+| `WhoisFreaks didn't accept…`, `Your plan's credits are used up…` and similar | The API refused the key: invalid or inactive, no plan or credits left, the key's IP list, or the account or subscription deactivated | The message says which, and what to do: usually check the key, plan and credits at https://billing.whoisfreaks.com, or ask the assistant to run `apiKeyUsage`. For the data feed tools (`newlyRegisteredDomains`, `droppedDomains`), a key with an IP list also needs the address of the machine running this server on that list (for the hosted server, mcp.whoisfreaks.com's), or no list |
 | `Not supported (HTTP 403)` | WhoisFreaks does not support the domain's extension (TLD), or it is inactive | Try another domain |
 | `No data found (HTTP 404)` | Domain/IP/ASN not in database | Double-check the input value is correct |
 | `Rate limit reached (HTTP 429)` | Too many requests per minute | Wait for the number of seconds in the message, or upgrade your plan |

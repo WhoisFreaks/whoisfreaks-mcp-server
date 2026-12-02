@@ -555,16 +555,13 @@ public class WhoisFreaksService {
     }
 
     /** What an error status means (from the OpenAPI spec), followed by the API's own reason. */
-    private String errorMessage(int status, String body, HttpHeaders headers) {
+    static String errorMessage(int status, String body, HttpHeaders headers) {
         String reason = apiMessage(body);
         String said = reason.isEmpty() ? "" : " The WhoisFreaks API said: " + reason;
         return switch (status) {
             case 400 -> "Invalid request (HTTP 400): a parameter or the request body is missing or invalid." + said;
-            case 401 -> "Unauthorized (HTTP 401)." + said
-                    + " The API key is invalid or inactive, or its plan, credits or surcharge limit are used up. Check your"
-                    + " WhoisFreaks API key and subscription status. If the key only allows certain IP addresses, also allow"
-                    + " the address these requests come from: the machine this MCP server runs on (for the hosted server,"
-                    + " the IP of mcp.whoisfreaks.com), not your own.";
+            // The key was refused: say why in plain words, not as a bare status code (see KeyRefusals).
+            case 401 -> KeyRefusals.explain(reason, apiField(body, "error"));
             case 403 -> "Not supported (HTTP 403): WhoisFreaks does not support this domain extension (TLD), or it is inactive." + said;
             case 404 -> "No data found (HTTP 404): there is no record for this request." + said;
             case 405 -> "Method not allowed (HTTP 405)." + said;
@@ -591,9 +588,14 @@ public class WhoisFreaksService {
     }
 
     /** The "message" field of an API error body, or "" when there is none. */
-    private String apiMessage(String body) {
+    private static String apiMessage(String body) {
+        return apiField(body, "message");
+    }
+
+    /** A text field of an API error body, or "" when there is none. */
+    private static String apiField(String body, String field) {
         try {
-            return mapper.readTree(body).path("message").asText("").trim();
+            return mapper.readTree(body).path(field).asText("").trim();
         } catch (Exception e) {
             return "";
         }

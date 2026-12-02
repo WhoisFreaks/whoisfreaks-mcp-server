@@ -72,7 +72,7 @@ public class FeedTools {
                         yourself), fresh domains in an extension, or a day's volume. To find look-alikes of a brand across all
                         registered domains use domainDiscovery; for the WHOIS of a domain from the list use liveWhoisLookup.
                         Needs a WhoisFreaks newly registered domains data subscription on the account; without one it returns
-                        Unauthorized (HTTP 401).
+                        a short message saying so and where to get one.
                         """ + LIST_RESULT,
                         schema),
                 (context, request) -> {
@@ -101,7 +101,7 @@ public class FeedTools {
                         Use this to find expired names worth re-registering, or to check whether a domain you watch has dropped.
                         To check one domain directly use domainAvailability.
                         Needs a WhoisFreaks expiring and dropped domains data subscription on the account; without one it returns
-                        Unauthorized (HTTP 401).
+                        a short message saying so and where to get one.
                         """ + LIST_RESULT,
                         schema),
                 (context, request) -> {
