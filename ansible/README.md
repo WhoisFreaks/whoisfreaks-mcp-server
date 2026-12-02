@@ -200,3 +200,4 @@ nginx then answers that one address with the token, as plain text, and everythin
 | `tasks/setup_*.yml` | the parts of `setup.yml` |
 | `templates/`, `files/` | the config files `setup.yml` writes on the server (`oauth.env.j2`: the OAuth sign-in settings) |
 | `.env.example` | the names `.env` needs |
+| `../.gitea/workflows/deploy.yml` | the automatic deploy on every push to `master` (section 4, "Automatic deploys") |
