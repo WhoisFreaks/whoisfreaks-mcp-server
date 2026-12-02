@@ -192,6 +192,44 @@ class OAuthSignInTest {
                 "initialize", INITIALIZE));
     }
 
+    // ---- Each path's challenge points at that path's metadata (RFC 9728 §3.3)
+
+    @Test
+    void rejectedTokenOnMcpPointsAtTheMcpMetadata() throws Exception {
+        String expired = token(c -> c.expirationTime(Date.from(Instant.now().minusSeconds(120))));
+
+        assertInvalidToken(post("/mcp", Map.of("Authorization", "Bearer " + expired), "initialize", INITIALIZE), "/mcp");
+        assertInvalidToken(post("/mcp", Map.of("Authorization", "Bearer a.b.c"), "initialize", INITIALIZE), "/mcp");
+    }
+
+    @Test
+    void rejectedTokenOnRootPointsAtTheRootMetadata() throws Exception {
+        String expired = token(c -> c.expirationTime(Date.from(Instant.now().minusSeconds(120))));
+
+        assertInvalidToken(post("/", Map.of("Authorization", "Bearer " + expired), "initialize", INITIALIZE), "/");
+        assertInvalidToken(post("/", Map.of("Authorization", "Bearer a.b.c"), "initialize", INITIALIZE), "/");
+    }
+
+    @Test
+    void forbiddenTokenOnMcpPointsAtTheMcpMetadata() throws Exception {
+        HttpResponse<String> response = postWithToken(token(c -> c.claim("scope", List.of("profile"))), "initialize", INITIALIZE);
+
+        assertEquals(403, response.statusCode());
+        assertTrue(response.headers().firstValue("WWW-Authenticate").orElse("")
+                .contains("resource_metadata=\"" + RESOURCE + "/.well-known/oauth-protected-resource/mcp\""));
+    }
+
+    @Test
+    void rootWithoutCredentialsOrWithAKeyIsServedAsBefore() throws Exception {
+        HttpResponse<String> none = post("/", Map.of(), "initialize", INITIALIZE);
+        HttpResponse<String> key = post("/", Map.of("Authorization", "Bearer " + API_KEY), "tools/list", "{}");
+
+        assertEquals(200, none.statusCode(), none.body());
+        assertFalse(none.headers().firstValue("WWW-Authenticate").isPresent());
+        assertEquals(200, key.statusCode(), key.body());
+        assertTrue(JSON.readTree(key.body()).path("result").path("tools").size() > 0, key.body());
+    }
+
     @Test
     void tokenWithoutTheLookupsScopeIsForbidden() throws Exception {
         HttpResponse<String> response = postWithToken(token(c -> c.claim("scope", List.of("profile"))), "initialize", INITIALIZE);
@@ -254,12 +292,24 @@ class OAuthSignInTest {
         assertEquals(404, client.send(metadata, HttpResponse.BodyHandlers.ofString()).statusCode());
     }
 
-    private void assertInvalidToken(HttpResponse<String> response) {
+    /** A 401 invalid_token challenge from /mcp (where the other tests post). */
+    private void assertInvalidToken(HttpResponse<String> response) throws Exception {
+        assertInvalidToken(response, "/mcp");
+    }
+
+    /**
+     * A 401 invalid_token challenge whose resource_metadata is the metadata for the URL that was called
+     * ({@code path}), and whose "resource" is that URL (RFC 9728 §3.3: apps check it before signing in).
+     */
+    private void assertInvalidToken(HttpResponse<String> response, String path) throws Exception {
         assertEquals(401, response.statusCode(), response.body());
         String challenge = response.headers().firstValue("WWW-Authenticate").orElse("");
         assertTrue(challenge.startsWith("Bearer error=\"invalid_token\""), challenge);
-        assertTrue(challenge.contains("resource_metadata=\"" + RESOURCE + "/.well-known/oauth-protected-resource\""), challenge);
+        String resource = "/".equals(path) ? RESOURCE : RESOURCE + path;
+        String metadataPath = "/.well-known/oauth-protected-resource" + ("/".equals(path) ? "" : path);
+        assertTrue(challenge.contains("resource_metadata=\"" + RESOURCE + metadataPath + "\""), challenge);
         assertTrue(challenge.contains("scope=\"lookups\""), challenge);
+        assertEquals(resource, JSON.readTree(get(metadataPath).body()).path("resource").asText());
     }
 
     private HttpResponse<String> get(String path) throws Exception {
@@ -274,7 +324,11 @@ class OAuthSignInTest {
     }
 
     private HttpResponse<String> post(Map<String, String> headers, String method, String params) throws Exception {
-        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(base + "/mcp"))
+        return post("/mcp", headers, method, params);
+    }
+
+    private HttpResponse<String> post(String path, Map<String, String> headers, String method, String params) throws Exception {
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(base + path))
                 .header("Content-Type", "application/json")
                 .header("Accept", "application/json, text/event-stream")
                 .POST(HttpRequest.BodyPublishers.ofString(rpc(method, params)));

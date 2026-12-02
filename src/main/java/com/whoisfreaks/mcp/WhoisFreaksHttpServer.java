@@ -155,11 +155,16 @@ public class WhoisFreaksHttpServer {
             // /mcp and / keep today's behavior: a request with no credentials is handled by the tool
             // (which explains how to add a key), never challenged, so a user who merely forgot their
             // key isn't pushed into a sign-in loop. Added after McpFilter so these answers carry its
-            // CORS headers and so preflights skip the token check.
-            FilterHolder oauthFilter = new FilterHolder(new OAuthFilter(verifier, apiKeys, oauth));
-            oauthFilter.setAsyncSupported(true);
-            context.addFilter(oauthFilter, MCP_PATH, EnumSet.of(DispatcherType.REQUEST));
-            context.addFilter(oauthFilter, ROOT_MAPPING, EnumSet.of(DispatcherType.REQUEST));
+            // CORS headers and so preflights skip the token check. One filter per path, so a rejected
+            // token's challenge points at the metadata whose "resource" is the URL the app called
+            // (RFC 9728 §3.3: an app that checks this won't sign in again on a mismatch).
+            FilterHolder mcpOAuthFilter = new FilterHolder(new OAuthFilter(
+                    verifier, apiKeys, oauth.metadataUrl(oauth.resource() + MCP_PATH), false));
+            mcpOAuthFilter.setAsyncSupported(true);
+            context.addFilter(mcpOAuthFilter, MCP_PATH, EnumSet.of(DispatcherType.REQUEST));
+            FilterHolder rootOAuthFilter = new FilterHolder(new OAuthFilter(verifier, apiKeys, oauth));
+            rootOAuthFilter.setAsyncSupported(true);
+            context.addFilter(rootOAuthFilter, ROOT_MAPPING, EnumSet.of(DispatcherType.REQUEST));
 
             // /oauth is the OAuth-only endpoint for connector directories (e.g. Claude's): the same MCP
             // servlet, filters and tools, but a request with no credentials gets a 401 challenge that
