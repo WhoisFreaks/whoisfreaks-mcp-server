@@ -1,0 +1,36 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - '.github/**'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Deploy master to the MCP server
+        env:
+          SSH_KEY: ${{ secrets.MCP_DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.MCP_DEPLOY_KNOWN_HOSTS }}
+          SERVER: ${{ secrets.MCP_SERVER_USER }}@${{ secrets.MCP_SERVER_IP }}
+        run: |
+          set -euo pipefail
+          command -v ssh >/dev/null || { apt-get update -qq && apt-get install -y -qq openssh-client >/dev/null; }
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$dir/known_hosts"
+          chmod 600 "$dir/key"
+          ssh -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \
+            -o ServerAliveInterval=30 "$SERVER" deploy
+
+      - name: Check https://mcp.whoisfreaks.com/health
+        run: curl -fsS --retry 6 --retry-delay 5 --retry-all-errors https://mcp.whoisfreaks.com/health
