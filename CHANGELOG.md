@@ -2,12 +2,16 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-02
+
+6 tools, for 28 in all.
+
 ### Added
 - `contactDetails` (Contact Details API, `/v1.0/contact-details`): the emails, phone and fax numbers a website publishes for itself
 - `signupFraudCheck` (Signup Fraud Detection API, `POST /v1.0/signup/fraud`): allow, review or block verdict for a signup's email, IP and country
 - `newlyRegisteredDomains` (`/v3.1/domains/newly`, `/newly/gtld`, `/newly/cctld`) and `droppedDomains` (`/v3.1/domains/dropped`) on files.whoisfreaks.com, filterable by `tlds`, returning up to 1,000 domains per call with `offset` paging and the list's total
 - `databaseFileStatus` (`/v3.4/status`) and `snapshotStatus` (`/v3.3/status/snapshot/{domains/whois|domains/dns|subdomains|ip/whois|asn/whois|ip/country|ip/city|ip/security}`), which need no credits and are annotated `openWorldHint: false`
-- `server.json` for the Official MCP Registry (`io.github.WhoisFreaks/whoisfreaks-mcp-server`), listing the hosted server and the Docker image
+- `server.json` for the Official MCP Registry (`io.github.WhoisFreaks/whoisfreaks-mcp-server`), listing the hosted server
 - The release workflow publishes every release to the registry, and can be run by hand to publish the current version without a release
 - The Docker image carries the `io.modelcontextprotocol.server.name` label the registry checks
 - Signing in with OAuth, next to API keys, at the same address, for the WhoisFreaks plugin in ChatGPT and Codex, which can only connect with OAuth. On when `OAUTH_ISSUER` is set (with `MCP_RESOURCE`, `BILLING_URL` and `BILLING_SERVER_TOKEN`). A bearer value that is a JWT is an access token from the WhoisFreaks authorization server: it is checked and traded for the account's API key at billing (cached for up to a minute), and an unusable one gets 401 with a challenge pointing to `/.well-known/oauth-protected-resource`. API keys, and requests without credentials, are handled as before: no 401
