@@ -98,6 +98,34 @@ ansible-playbook deploy.yml
 
 It ends with `Deployed. https://<MCP_HOSTNAME>/health answers 200.`
 
+### Automatic deploys
+
+Every push to `master` on git.jfreaks.com deploys itself: the Gitea Actions workflow `.gitea/workflows/deploy.yml` logs in to the server with its own SSH key, and that key can only run `deploy.yml` there (`-c local`, on the machine itself), so the `.env` never leaves the server. The workflow then checks `https://mcp.whoisfreaks.com/health` from outside. A failed build or health check fails the run, shown red under the repository's Actions tab, and the previous version keeps running. Pushes that change only Markdown files, `LICENSE` or `.github/` don't deploy. To deploy by hand from Gitea, run the workflow from the Actions tab.
+
+Setting it up, once:
+
+1. On the server, as the login user, create the key:
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C gitea-actions-deploy -f ~/.ssh/gitea_deploy
+   ```
+2. Allow it to run the deploy and nothing else. Add one line to `~/.ssh/authorized_keys`: the options below, a space, then the contents of `~/.ssh/gitea_deploy.pub`:
+   ```text
+   restrict,command="cd ~/code/whoisfreaks-mcp-server/ansible && flock -w 900 /tmp/whoisfreaks-mcp-deploy.lock ansible-playbook deploy.yml -c local"
+   ```
+   `flock` makes a second push wait for the deploy before it instead of running beside it. The login user needs passwordless sudo, which `setup.yml` gives it.
+3. In the repository's Settings → Actions → Secrets, add:
+
+   | Secret | Value |
+   |---|---|
+   | `MCP_DEPLOY_SSH_KEY` | the contents of `~/.ssh/gitea_deploy` (the private key) |
+   | `MCP_DEPLOY_KNOWN_HOSTS` | the output of `ssh-keyscan -t ed25519 <MCP_SERVER_IP>`, run from a trusted machine |
+   | `MCP_SERVER_IP` | as in `.env` |
+   | `MCP_SERVER_USER` | as in `.env` |
+
+4. Delete `~/.ssh/gitea_deploy` from the server; only the secret keeps it.
+
+To stop automatic deploys, remove the key's line from `authorized_keys`.
+
 ## 5. If something fails
 
 | What failed | State | What to do |
