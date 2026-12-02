@@ -18,7 +18,6 @@
 - `deploy/docker-compose.yml` passes the OAuth variables through, and tests (`mvn test`)
 - `ansible/` writes the OAuth settings to a file only root can read when `OAUTH_ISSUER` is set in its `.env`, and removes it when it isn't; the service reads it at start
 - `ansible/` serves OpenAI's domain verification token at `/.well-known/openai-apps-challenge` when `OPENAI_APPS_CHALLENGE` is set in its `.env`, for connecting the server in OpenAI's plugin portal
-- Requests to api.whoisfreaks.com carry the API gateway's `X-App-Auth` key (`GATEWAY_AUTH_KEY`, which `ansible/` writes to the root-only OAuth settings file), so the gateway no longer blocks free accounts because every signed-in user's lookups come from the server's one IP
 
 ### Changed
 - `dnsHistory` uses `/v2.3/dns/historical`: each record has `firstSeen` and `lastSeen`, results can be sorted (`sort`, `sortBy`), and a lookup that runs out of time returns HTTP 408 instead of an empty list
@@ -29,14 +28,12 @@
 - Every tool's behavior note says that on the hosted server the account can also be the one connected with OAuth
 - `ansible/` deploys from the private repository on git.jfreaks.com. `GIT_USERNAME` and `GIT_TOKEN` (a Gitea token with the `read:repository` scope) are required, and every playbook stops before changing anything when one is missing. A deploy points the machine's existing clone at git.jfreaks.com before pulling
 - The server's documentation link, in `GET /` and in the OAuth protected-resource metadata, points to https://whoisfreaks.com/integrations/third-party/mcp-server instead of the GitHub repository, and `server.json` no longer names a source repository
-- A refused API key gets a short explanation and the next step (billing or support) instead of a bare `Unauthorized (HTTP 401)`, falling back to the API's own message
 
 ### Removed
 - `glama.json` and `smithery.yaml`, which only served directories that read the GitHub repository
 
 ### Fixed
 - `ansible/` can pull from a private repository: the git credentials file ended in a literal backslash and n instead of a newline, so git never matched the host and asked for a username, which fails with prompts off
-- A rejected token on `/mcp` gets a `WWW-Authenticate` challenge naming `/mcp`'s own resource metadata instead of the root's, so clients that check it can sign in again after a token expires
 - The release workflow checks every commit in a push for `new-release`, not only the newest, so a release merged together with other changes still runs
 
 ## [2.1.0] - 2026-11-13
