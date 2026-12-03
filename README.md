@@ -6,6 +6,10 @@ It is hosted at **`https://mcp.whoisfreaks.com`**: there is nothing to install. 
 
 Every user brings their **own WhoisFreaks API key**. The server stores no key and uses the one sent with each request, so API usage is billed to that key.
 
+## Glama
+
+[![WhoisFreaks/whoisfreaks-mcp-server MCP server](https://glama.ai/mcp/servers/WhoisFreaks/whoisfreaks-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/WhoisFreaks/whoisfreaks-mcp-server)
+
 ---
 
 ## Table of Contents
