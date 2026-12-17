@@ -3,9 +3,11 @@
 ## [Unreleased]
 ### Added
 - `CONTRIBUTING.md`, which says what belongs in this repository and how changes reach it
+- Every commit of a change is checked for secrets (API keys, tokens, passwords, private keys, env and key files) before it is taken and again before it is published here
 
 ### Changed
-- The Release workflow skips forced pushes, which replace the history rather than add to it
+- The Release workflow skips forced pushes, which replace the history rather than add to it, and the push that creates the branch, which lists the whole history
+- `.gitignore` keeps env files and key files out of Git
 - Code comments say what the code does, without the names of internal systems
 
 ### Fixed
