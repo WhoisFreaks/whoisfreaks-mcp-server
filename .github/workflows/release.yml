@@ -25,9 +25,15 @@ jobs:
           # once when its exclude list changes). It lists every commit again, old release commits
           # included, so it never releases.
           FORCED: ${{ github.event.forced }}
+          # A push that creates master (the first publish into a new or emptied repository) also lists
+          # every commit ever made, so it never releases either.
+          CREATED: ${{ github.event.created }}
         run: |
           if [ "$FORCED" = "true" ]; then
             echo "Forced push: the history was replaced, not extended. No release."
+            echo "should-release=false" >> "$GITHUB_OUTPUT"
+          elif [ "$CREATED" = "true" ]; then
+            echo "This push created the branch, so it lists the whole history. No release."
             echo "should-release=false" >> "$GITHUB_OUTPUT"
           elif echo "$MSG" | grep -q "new-release"; then
             echo "should-release=true" >> "$GITHUB_OUTPUT"

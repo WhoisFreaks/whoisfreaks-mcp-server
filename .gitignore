@@ -11,5 +11,16 @@ target/
 # OS
 .DS_Store
 
-# Env
+# Env files and keys hold secrets: keep them out of Git. The leak check rejects them anyway.
 .env
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ecdsa
+id_ed25519
