@@ -15,7 +15,7 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <mcp.bom.version>0.12.1</mcp.bom.version>
+        <mcp.bom.version>2.2.1</mcp.bom.version>
         <jetty.version>12.0.23</jetty.version>
     </properties>
 
