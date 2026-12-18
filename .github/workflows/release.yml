@@ -119,7 +119,7 @@ jobs:
       # 9. Keep the Docker Hub page in line with the README. Docker Hub cuts a long README off at
       #    25,000 characters. Never fails the release: the image is already pushed by now.
       - name: Update the Docker Hub description
-        uses: peter-evans/dockerhub-description@432a30c9e07499fd01da9f8a49f0faf9e0ca5b77 # v4.0.2
+        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
         continue-on-error: true
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
