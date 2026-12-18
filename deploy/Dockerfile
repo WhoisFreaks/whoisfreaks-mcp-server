@@ -28,7 +28,7 @@ RUN mvn clean package -q -DskipTests && \
 # eclipse-temurin:17-jre-jammy (Ubuntu 22.04 LTS) ships both linux/amd64 and
 # linux/arm64 manifest entries. Docker automatically pulls the correct variant
 # for the target platform — no manual platform flag required.
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:22-jre-jammy
 WORKDIR /app
 
 # Proves to the Official MCP Registry that this image belongs to the server in server.json.
