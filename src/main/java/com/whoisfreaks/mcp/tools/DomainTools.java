@@ -406,7 +406,7 @@ public class DomainTools {
                         Use this to triage a suspicious domain from an email, a log or a domainDiscovery result before deciding
                         whether to block it. For the domain's owner use liveWhoisLookup, for its certificate sslLookup, and for an
                         IP address ipSecurity.
-                        Costs 5 credits. An unknown or unregistered domain still returns an assessment; lookups that failed are
+                        Costs 3 credits. An unknown or unregistered domain still returns an assessment; lookups that failed are
                         listed under errors and only leave out their signals.
                         """,
                         schema),

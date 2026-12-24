@@ -13,6 +13,7 @@
 ### Fixed
 - Clients on MCP spec 2025-11-25, such as the Antigravity App and CLI, can connect. Their `initialize` carries `capabilities.elicitation.form`, which SDK 0.12.1 doesn't know, and the hosted server answered -32603 "Unrecognized field". The server builders now get the same lenient JSON mapper as the transports, so fields the SDK doesn't know are ignored on HTTP and stdio. Tests run a 2025-11-25 style `initialize` against both transports
 - `sslLookup` states the real price with `chain=true`: 1 credit per 2 certificates returned, rounded up. It said 1 credit plus 1 per 2 certificates. What the API charges has not changed
+- `domainReputation` states the real price: it costs 3 credits, not 5. What the API charges has not changed
 
 ## [2.2.1] - 2026-12-16
 
