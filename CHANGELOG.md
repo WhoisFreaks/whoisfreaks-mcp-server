@@ -12,6 +12,7 @@
 - Code comments say what the code does, without the names of internal systems
 
 ### Fixed
+- `reverseWhoisLookup` says that `email` is matched exactly or with `*` as a wildcard, not as a regex. What the API accepts has not changed
 - `whoisHistory` says that the history goes back as far as 1985, not 1986. The data has not changed
 - `whoisHistory` says that the records come oldest first, not newest first. The order of the data has not changed
 - Clients on MCP spec 2025-11-25, such as the Antigravity App and CLI, can connect. Their `initialize` carries `capabilities.elicitation.form`, which SDK 0.12.1 doesn't know, and the hosted server answered -32603 "Unrecognized field". The server builders now get the same lenient JSON mapper as the transports, so fields the SDK doesn't know are ignored on HTTP and stdio. Tests run a 2025-11-25 style `initialize` against both transports

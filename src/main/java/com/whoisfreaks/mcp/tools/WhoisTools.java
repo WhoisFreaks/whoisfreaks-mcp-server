@@ -190,7 +190,7 @@ public class WhoisTools {
                   "properties": {
                     "email": {
                       "type": "string",
-                      "description": "Search by registrant email address, exact or regex match. Example: admin@example.com"
+                      "description": "Search by registrant email address, matched exactly or with * as a wildcard. Example: admin@example.com"
                     },
                     "keyword": {
                       "type": "string",
