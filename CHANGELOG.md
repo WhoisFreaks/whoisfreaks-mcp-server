@@ -5,13 +5,18 @@
 - `CONTRIBUTING.md`, which says what belongs in this repository and how changes reach it
 - Every commit of a change is checked for secrets (API keys, tokens, passwords, private keys, env and key files) before it is taken and again before it is published here
 - `domainDiscovery` takes an optional `includeCombos`: with `keyword`, `true` also returns registered domains whose name starts with the keyword, such as paypal-secure.net for paypal. It is off by default, ignored with `pattern`, and sent again on every page. The price stays 5 credits per page
+- `reverseDnsLookup` takes `type=spf`, which finds the domains that publish an SPF policy or a part of it
 
 ### Changed
+- `dnsHistory` and `reverseDnsLookup` use `/v2.4/dns/historical` and `/v2.4/dns/reverse`: every record has its own `firstSeen` and `lastSeen`. Before, records last seen on the same day shared the dates of one of them, so a first seen date could belong to another record. `firstSeen` is null when the first day isn't known, and a `dnsHistory` page after the last one answers 404 instead of 400
+- `cnameDepth` of `dnsLookup` and `bulkDnsLookup` goes up to 15, as in the API, instead of 4. Both tools say what following aliases costs: 1 more credit for each further name reached, up to 9 at depth 15
 - The Release workflow skips forced pushes, which replace the history rather than add to it, and the push that creates the branch, which lists the whole history
 - `.gitignore` keeps env files and key files out of Git
 - Code comments say what the code does, without the names of internal systems
 
 ### Fixed
+- `dnsHistory` lists SPF among its record types
+- `reverseDnsLookup` says that an SOA search looks for the contact mailbox, not the name server, and which IP ranges it takes
 - `whoisHistory` says that the history goes back as far as 1985, not 1986. The data has not changed
 - `whoisHistory` says that the records come oldest first, not newest first. The order of the data has not changed
 - Clients on MCP spec 2025-11-25, such as the Antigravity App and CLI, can connect. Their `initialize` carries `capabilities.elicitation.form`, which SDK 0.12.1 doesn't know, and the hosted server answered -32603 "Unrecognized field". The server builders now get the same lenient JSON mapper as the transports, so fields the SDK doesn't know are ignored on HTTP and stdio. Tests run a 2025-11-25 style `initialize` against both transports
