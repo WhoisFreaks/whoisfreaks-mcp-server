@@ -139,7 +139,7 @@ public class WhoisFreaksService {
     }
 
     // =========================================================================
-    // DNS APIs  (/v2.0/dns/live, /v2.3/dns/historical, /v2.3/dns/reverse, /v2.0/dns/bulk/live)
+    // DNS APIs  (/v2.0/dns/live, /v2.4/dns/historical, /v2.4/dns/reverse, /v2.0/dns/bulk/live)
     // =========================================================================
 
     /**
@@ -163,10 +163,10 @@ public class WhoisFreaksService {
 
     /**
      * Historical DNS lookup.
-     * type: all, or a comma-separated list such as a,mx,ns (A, AAAA, MX, NS, CNAME, SOA, TXT)
+     * type: all, or a comma-separated list such as a,mx,ns (A, AAAA, MX, NS, CNAME, SOA, TXT, SPF)
      */
     public String dnsHistory(String domainName, String type, Integer page, String sort, String sortBy, String format) {
-        StringBuilder url = new StringBuilder(BASE + "/v2.3/dns/historical"
+        StringBuilder url = new StringBuilder(BASE + "/v2.4/dns/historical"
                 + "?apiKey=" + enc(apiKey)
                 + "&domainName=" + enc(domainName)
                 + "&type=" + enc(def(type, "all")));
@@ -179,13 +179,13 @@ public class WhoisFreaksService {
 
     /**
      * Reverse DNS lookup — search by IP address or CIDR range, MX host, NS server or other record value.
-     * type: a | aaaa | mx | ns | cname | txt | soa (one type)
+     * type: a | aaaa | mx | ns | cname | txt | spf | soa (one type)
      * sort: asc | desc, by sortBy: firstSeen | lastSeen
      */
     public String reverseDns(String value, String type, Boolean exact, Integer page,
                              String sort, String sortBy, String format) {
         String recordType = def(type, "a").toLowerCase(Locale.ROOT);
-        StringBuilder url = new StringBuilder(BASE + "/v2.3/dns/reverse"
+        StringBuilder url = new StringBuilder(BASE + "/v2.4/dns/reverse"
                 + "?apiKey=" + enc(apiKey)
                 + "&value=" + enc(value)
                 + "&type=" + enc(recordType));

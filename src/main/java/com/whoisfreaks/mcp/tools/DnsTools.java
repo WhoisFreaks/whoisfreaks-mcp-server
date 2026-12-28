@@ -59,8 +59,8 @@ public class DnsTools {
                     "cnameDepth": {
                       "type": "integer",
                       "minimum": 0,
-                      "maximum": 4,
-                      "description": "How many CNAME hops to follow before collecting records, 0 to 4. Default: 0"
+                      "maximum": 15,
+                      "description": "How many CNAME hops to follow before collecting records, 0 to 15. Default: 0, which still returns the addresses at the end of an alias chain; set relativeRecords=false to leave those out. Each further name reached costs 1 more credit."
                     },
                     "relativeRecords": {
                       "type": "boolean",
@@ -91,6 +91,7 @@ public class DnsTools {
                         policy (v=spf1) is listed as an SPF entry (type 99), apart from its other TXT records, even though domains
                         publish it as an ordinary TXT record; the label isn't a sign of the obsolete SPF record type. A domain
                         with no records of the requested type returns an empty list or a "no data found" message.
+                        Costs 1 credit. With cnameDepth, each further name reached costs 1 more, up to 9 in all at depth 15.
                         """,
                         schema),
                 (context, request) -> {
@@ -134,8 +135,8 @@ public class DnsTools {
                     "cnameDepth": {
                       "type": "integer",
                       "minimum": 0,
-                      "maximum": 4,
-                      "description": "How many CNAME hops to follow before collecting records, 0 to 4. Default: 0"
+                      "maximum": 15,
+                      "description": "How many CNAME hops to follow for each domain before collecting records, 0 to 15. Default: 0, which still returns the addresses at the end of an alias chain. Each further name reached costs 1 more credit."
                     },
                     "format": {
                       "type": "string",
@@ -155,7 +156,8 @@ public class DnsTools {
                         domains or to name a list of IPs from logs. Provide domainNames, ipAddresses, or both. For one domain or IP
                         use dnsLookup. Lists longer than 100 go in several calls; files of up to 3 million entries are handled by
                         the Bulk Tool in the WhoisFreaks billing dashboard, not by this tool.
-                        Costs 1 credit per domain or IP. A large batch can take a few minutes.
+                        Costs 1 credit per domain or IP. With cnameDepth, each further name a domain reaches costs 1 more, up to 9 per
+                        domain at depth 15. A large batch can take a few minutes.
                         Returns one entry per domain or IP, with the same record fields as dnsLookup.
                         """,
                         schema),
@@ -192,7 +194,7 @@ public class DnsTools {
                     },
                     "type": {
                       "type": "string",
-                      "description": "Record types to return: 'all' (the default), one type such as A, or a comma-separated list such as a,mx,ns. Supported: A, AAAA, MX, NS, CNAME, SOA, TXT."
+                      "description": "Record types to return: 'all' (the default), one type such as A, or a comma-separated list such as a,mx,ns. Supported: A, AAAA, MX, NS, CNAME, SOA, TXT, SPF."
                     },
                     "page": {
                       "type": "integer",
@@ -226,10 +228,12 @@ public class DnsTools {
                         Use this for investigations and migrations: earlier hosting IPs (for example the origin IP behind a CDN),
                         past mail servers, or name server changes. For the current records only use dnsLookup. For ownership
                         changes use whoisHistory.
-                        Costs 2 credits per page. Returns past records, each with the dates it was first and last seen; sort=desc
-                        with sortBy=lastSeen puts the most recent first. Results are paginated: raise page to get more, and filter
-                        by type to reduce output. A lookup that runs out of time returns a timeout (HTTP 408), so an empty list
-                        really means no recorded history.
+                        Costs 2 credits per page. Records last seen on the same day come back as one entry. Every record in it has
+                        its own firstSeen and lastSeen: use those for a single record, because the entry's dates span all of them.
+                        firstSeen is null when the first day isn't known. sort=desc with sortBy=lastSeen puts the most recent
+                        first. Results are paginated: raise page to get more, and filter by type to reduce output. A domain
+                        without history and a page after the last one return HTTP 404. A lookup that runs out of time returns a
+                        timeout (HTTP 408) instead, so it is never mistaken for a domain without history.
                         """,
                         schema),
                 (context, request) -> {
@@ -254,11 +258,11 @@ public class DnsTools {
                   "properties": {
                     "value": {
                       "type": "string",
-                      "description": "The value to search for in DNS records: an IP address or CIDR range for A/AAAA (8.8.8.8 | 104.16.0.0/16), a host name for MX, NS or CNAME (mail.example.com), or text for TXT and SOA. With exact=false, '*' matches any characters."
+                      "description": "The value to search for in DNS records: an IP address or CIDR range for A/AAAA (8.8.8.8 | 104.16.0.0/16), a host name for MX, NS or CNAME (mail.example.com), the text of the record for TXT and SPF (include:_spf.example.com), or the contact mailbox for SOA, written as a host name (hostmaster.example.com), not the name server. IPv4 ranges go from /16 to /32, IPv6 ranges from /64 to /128. With exact=false, '*' matches any characters."
                     },
                     "type": {
                       "type": "string",
-                      "enum": ["a", "aaaa", "mx", "ns", "cname", "txt", "soa"],
+                      "enum": ["a", "aaaa", "mx", "ns", "cname", "txt", "spf", "soa"],
                       "description": "One DNS record type to search within. Default: a"
                     },
                     "exact": {
@@ -297,10 +301,12 @@ public class DnsTools {
                         other record value.
                         Use this to see which other sites share a hosting IP, which domains use a mail server or name server, or to
                         map infrastructure during an investigation. Set type to match the value: a for an IPv4 address or range
-                        (default), aaaa for IPv6, mx for a mail server, ns for a name server. For a domain's own records use
-                        dnsLookup. For the registered owner of an IP block use ipWhoisLookup.
+                        (default), aaaa for IPv6, mx for a mail server, ns for a name server, spf for a sending service. An soa search
+                        looks for the zone's contact mailbox, not its name server. For a domain's own records use dnsLookup. For the
+                        registered owner of an IP block use ipWhoisLookup.
                         exact=false (the default) enables '*' wildcard matching, for example *.cloudflare.com. sort=desc with
-                        sortBy=lastSeen puts the most recently seen domains first.
+                        sortBy=lastSeen puts the most recently seen domains first. Every record has its own firstSeen (null when the
+                        first day isn't known) and lastSeen, and results include domains that have moved on since.
                         Costs 5 credits per page of up to 100 domains. Popular IPs and name servers can match millions of
                         domains, so use page and stop once you have enough. The total stops counting at 10,000: when
                         totalRecordsCapped is true there are more matches than totalRecords says.
