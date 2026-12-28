@@ -4,6 +4,7 @@
 ### Added
 - `CONTRIBUTING.md`, which says what belongs in this repository and how changes reach it
 - Every commit of a change is checked for secrets (API keys, tokens, passwords, private keys, env and key files) before it is taken and again before it is published here
+- `domainDiscovery` takes an optional `includeCombos`: with `keyword`, `true` also returns registered domains whose name starts with the keyword, such as paypal-secure.net for paypal. It is off by default, ignored with `pattern`, and sent again on every page. The price stays 5 credits per page
 
 ### Changed
 - The Release workflow skips forced pushes, which replace the history rather than add to it, and the push that creates the branch, which lists the whole history
@@ -14,6 +15,7 @@
 - Clients on MCP spec 2025-11-25, such as the Antigravity App and CLI, can connect. Their `initialize` carries `capabilities.elicitation.form`, which SDK 0.12.1 doesn't know, and the hosted server answered -32603 "Unrecognized field". The server builders now get the same lenient JSON mapper as the transports, so fields the SDK doesn't know are ignored on HTTP and stdio. Tests run a 2025-11-25 style `initialize` against both transports
 - `sslLookup` states the real price with `chain=true`: 1 credit per 2 certificates returned, rounded up. It said 1 credit plus 1 per 2 certificates. What the API charges has not changed
 - `domainReputation` states the real price: it costs 3 credits, not 5. What the API charges has not changed
+- `domainDiscovery` no longer gives paypal-secure.net as a typo its default search finds: a keyword search covers close misspellings and look-alike characters, and names that add a word need `includeCombos`
 
 ## [2.2.1] - 2026-12-16
 

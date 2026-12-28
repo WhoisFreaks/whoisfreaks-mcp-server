@@ -343,9 +343,17 @@ public class WhoisFreaksService {
     /**
      * Registered domains that look like typo variants of a brand keyword, or match a wildcard pattern
      * ('*' only). Exactly one of keyword or pattern; pageToken continues from the previous page.
+     * includeCombos adds domains whose name starts with the keyword; it is sent only with keyword.
      */
-    public String domainTyposquats(String keyword, String pattern, String pageToken, Integer fetchSize) {
-        return typos("/v3.0/domain/typos", "Domain Typosquatting: ", keyword, pattern, pageToken, fetchSize);
+    public String domainTyposquats(String keyword, String pattern, String pageToken, Integer fetchSize,
+                                   Boolean includeCombos) {
+        return typos("Domain Typosquatting: ", keyword, pattern,
+                domainTyposUrl(keyword, pattern, pageToken, fetchSize, includeCombos));
+    }
+
+    String domainTyposUrl(String keyword, String pattern, String pageToken, Integer fetchSize, Boolean includeCombos) {
+        String url = typosUrl("/v3.0/domain/typos", keyword, pattern, pageToken, fetchSize);
+        return Boolean.TRUE.equals(includeCombos) && notBlank(keyword) ? url + "&includeCombos=true" : url;
     }
 
     /**
@@ -353,17 +361,26 @@ public class WhoisFreaksService {
      * wildcard pattern ('*' and '?'). Exactly one of keyword or pattern; pageToken continues.
      */
     public String subdomainTyposquats(String keyword, String pattern, String pageToken, Integer fetchSize) {
-        return typos("/v3.0/subdomains/typos", "Subdomain Typosquatting: ", keyword, pattern, pageToken, fetchSize);
+        return typos("Subdomain Typosquatting: ", keyword, pattern,
+                subdomainTyposUrl(keyword, pattern, pageToken, fetchSize));
     }
 
-    private String typos(String path, String title, String keyword, String pattern, String pageToken, Integer fetchSize) {
+    String subdomainTyposUrl(String keyword, String pattern, String pageToken, Integer fetchSize) {
+        return typosUrl("/v3.0/subdomains/typos", keyword, pattern, pageToken, fetchSize);
+    }
+
+    private String typos(String title, String keyword, String pattern, String url) {
+        return get(title + (notBlank(keyword) ? keyword : pattern), url, null, LONG_TIMEOUT);
+    }
+
+    private String typosUrl(String path, String keyword, String pattern, String pageToken, Integer fetchSize) {
         StringBuilder url = new StringBuilder(BASE + path
                 + "?apiKey=" + enc(apiKey));
         if (notBlank(keyword))   url.append("&keyword=").append(enc(keyword));
         if (notBlank(pattern))   url.append("&pattern=").append(enc(pattern));
         if (notBlank(pageToken)) url.append("&pageToken=").append(enc(pageToken));
         if (fetchSize != null)   url.append("&fetch_size=").append(fetchSize);
-        return get(title + (notBlank(keyword) ? keyword : pattern), url.toString(), null, LONG_TIMEOUT);
+        return url.toString();
     }
 
     public String contactDetails(String domainName, String type, Integer page) {
