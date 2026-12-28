@@ -160,7 +160,7 @@ public class WhoisTools {
                 new McpSchema.Tool(
                         "whoisHistory",
                         """
-                        Get the historical WHOIS records of a domain: deduplicated snapshots ordered from newest to oldest, going
+                        Get the historical WHOIS records of a domain: deduplicated snapshots ordered from oldest to newest, going
                         back as far as 1985.
                         Use this to see previous owners, registrar transfers, past contacts, name server changes, or when a domain
                         expired and was re-registered. For only the current record use liveWhoisLookup. For DNS changes over time
