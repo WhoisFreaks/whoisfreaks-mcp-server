@@ -62,7 +62,7 @@ Every user brings their **own WhoisFreaks API key**. The server stores no key an
 | `domainAvailability` | Check if a domain is available to register, with optional suggestions |
 | `bulkDomainAvailability` | Check up to 100 domains, or one name across up to 100 extensions (TLDs) |
 | `subdomainLookup` | Enumerate all known subdomains for a domain, with status and date filters |
-| `domainDiscovery` | Find registered domains that are typo variants of a brand (typosquatting), by keyword or wildcard pattern |
+| `domainDiscovery` | Find registered domains that are typo variants of a brand (typosquatting), by keyword or wildcard pattern. `includeCombos` adds names that start with the keyword, such as paypal-secure.net |
 | `subdomainTyposquatting` | Find subdomains on any domain that contain a typo variant of a brand, such as login.paypa1.example.com |
 | `domainReputation` | Risk verdict, trust score, DGA analysis, threat-feed matches and email security for a domain |
 

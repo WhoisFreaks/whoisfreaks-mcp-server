@@ -262,9 +262,13 @@ public class DomainTools {
                       "maxLength": 63,
                       "description": "Wildcard search instead of keyword: '*' matches any characters, at most 3 asterisks, at least 5 other characters and 63 in total. Example: *paypa*"
                     },
+                    "includeCombos": {
+                      "type": "boolean",
+                      "description": "true: also return registered domains whose name starts with the keyword, such as paypal-secure.net for paypal. Works only with keyword and is ignored with pattern. Can return many more domains. Default: false"
+                    },
                     "pageToken": {
                       "type": "string",
-                      "description": "nextPageToken from the previous result, to get the next page. Pass the same keyword or pattern with it."
+                      "description": "nextPageToken from the previous result, to get the next page. Pass the same keyword or pattern with it, and includeCombos again if the first call had it."
                     },
                     "fetchSize": {
                       "type": "integer",
@@ -279,17 +283,21 @@ public class DomainTools {
                 new McpSchema.Tool(
                         "domainDiscovery",
                         """
-                        Find registered domains that look like typo variants of a brand name (typosquats such as paypa1.com or
-                        paypal-secure.net), or that match a wildcard pattern, across more than 1,500 TLDs.
+                        Find registered domains that look like typo variants of a brand name (typosquats such as paypa1.com), or
+                        that match a wildcard pattern, across more than 1,500 TLDs.
                         Use this for brand protection, phishing detection, or tracking look-alike registrations. Provide exactly one
-                        of keyword or pattern. For subdomains that imitate a brand on unrelated domains, such as
-                        login.paypa1.example.com, use subdomainTyposquatting. To find domains whose name simply contains a word use
-                        reverseWhoisLookup with keyword. To judge how risky a result is use domainReputation; for its owner use
-                        liveWhoisLookup.
-                        Costs 5 credits per page (100 domains by default). A search can take up to two minutes.
+                        of keyword or pattern. A keyword search covers close misspellings (about 2 character edits) and look-alike
+                        characters; names that add a word to the brand, such as paypal-secure.net, need includeCombos=true. Set it
+                        for brand protection when the user also wants brand + word domains. It finds only names that start with the
+                        keyword. To find domains with a word anywhere in the name use pattern, such as *paypal*, or
+                        reverseWhoisLookup with keyword. For subdomains that imitate a brand on unrelated domains, such as
+                        login.paypa1.example.com, use subdomainTyposquatting. To judge how risky a result is use domainReputation;
+                        for its owner use liveWhoisLookup.
+                        Costs 5 credits per page (100 domains by default), with or without includeCombos. A search can take up to
+                        two minutes.
                         Returns each domain with its creation, expiry and last-seen dates and whether it has been dropped, plus the
                         total count. When there are more, the result has a nextPageToken: pass it as pageToken, with the same
-                        keyword or pattern, to get the next page.
+                        keyword or pattern, to get the next page. If you used includeCombos, send it again on every page.
                         """,
                         schema),
                 (context, request) -> {
@@ -303,7 +311,9 @@ public class DomainTools {
                         return result("Error: Provide 'keyword' or 'pattern', not both; search for each in its own call.");
                     }
                     Integer fetchSize = args.get("fetchSize") instanceof Number n ? n.intValue() : null;
-                    return result(services.apply(context).domainTyposquats(keyword, pattern, str(args, "pageToken"), fetchSize));
+                    Boolean includeCombos = args.get("includeCombos") instanceof Boolean b ? b : null;
+                    return result(services.apply(context).domainTyposquats(
+                            keyword, pattern, str(args, "pageToken"), fetchSize, includeCombos));
                 }
         );
     }
