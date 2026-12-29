@@ -23,6 +23,7 @@
 - `sslLookup` states the real price with `chain=true`: 1 credit per 2 certificates returned, rounded up. It said 1 credit plus 1 per 2 certificates. What the API charges has not changed
 - `domainReputation` states the real price: it costs 3 credits, not 5. What the API charges has not changed
 - `domainDiscovery` no longer gives paypal-secure.net as a typo its default search finds: a keyword search covers close misspellings and look-alike characters, and names that add a word need `includeCombos`
+- `reverseWhoisLookup` says that `email` is matched exactly or with `*` as a wildcard, not as a regex. What the API accepts has not changed
 
 ## [2.2.1] - 2026-12-16
 
