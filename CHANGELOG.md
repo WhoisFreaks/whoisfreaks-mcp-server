@@ -3,6 +3,7 @@
 ## [Unreleased]
 ### Added
 - `CONTRIBUTING.md`, which says what belongs in this repository and how changes reach it
+- README: "Run It Yourself" shows how to run your own copy of the server with Docker Compose, built from this repository
 - Every commit of a change is checked for secrets (API keys, tokens, passwords, private keys, env and key files) before it is taken and again before it is published here
 - `domainDiscovery` takes an optional `includeCombos`: with `keyword`, `true` also returns registered domains whose name starts with the keyword, such as paypal-secure.net for paypal. It is off by default, ignored with `pattern`, and sent again on every page. The price stays 5 credits per page
 - `reverseDnsLookup` takes `type=spf`, which finds the domains that publish an SPF policy or a part of it
@@ -15,6 +16,7 @@
 - Code comments say what the code does, without the names of internal systems
 
 ### Fixed
+- `deploy/docker-compose.yml` no longer sets `version`, which Docker Compose ignores and warned about on every command. Its comments say to start it with `--build`, since without it Compose pulls the Docker Hub image, which can be older than the code
 - `dnsHistory` lists SPF among its record types
 - `reverseDnsLookup` says that an SOA search looks for the contact mailbox, not the name server, and which IP ranges it takes
 - `whoisHistory` says that the history goes back as far as 1985, not 1986. The data has not changed

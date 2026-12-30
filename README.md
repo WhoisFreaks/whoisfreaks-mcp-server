@@ -17,10 +17,11 @@ Every user brings their **own WhoisFreaks API key**. The server stores no key an
 
 1. [Tools Reference (28 tools)](#tools-reference)
 2. [Connect](#connect)
-3. [Signing In with OAuth](#signing-in-with-oauth)
-4. [Platform Integration](#platform-integration)
-5. [Example Prompts](#example-prompts)
-6. [Troubleshooting](#troubleshooting)
+3. [Run It Yourself](#run-it-yourself)
+4. [Signing In with OAuth](#signing-in-with-oauth)
+5. [Platform Integration](#platform-integration)
+6. [Example Prompts](#example-prompts)
+7. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -158,6 +159,24 @@ https://mcp.whoisfreaks.com/?apiKey=YOUR_API_KEY
 ```
 
 Without a key the server still connects and lists its tools, but every tool call returns an error explaining how to add one. API usage is billed to the key you send.
+
+---
+
+## Run It Yourself
+
+The hosted server is the easiest way to connect. To run your own copy with Docker:
+
+```bash
+git clone https://github.com/WhoisFreaks/whoisfreaks-mcp-server.git
+cd whoisfreaks-mcp-server
+docker compose -f deploy/docker-compose.yml up -d --build
+```
+
+The first build takes a few minutes. Then use any of the client setups above with `http://localhost:3100/mcp` as the URL, and send your API key the same way. Nothing needs to be set on the server, because each client sends its own key.
+
+claude.ai and Claude Desktop custom connectors can't reach a server on your own computer, so use the hosted server with them.
+
+The server starts again with Docker until you stop it with `docker compose -f deploy/docker-compose.yml down`. To update, run `git pull` and the `up -d --build` command again.
 
 ---
 

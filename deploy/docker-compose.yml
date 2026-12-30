@@ -1,16 +1,18 @@
-version: "3.9"
-
-# WhoisFreaks MCP Server — hosted Streamable HTTP server
+# WhoisFreaks MCP Server: run your own copy over Streamable HTTP (README: "Run It Yourself")
 #
 # No API key is configured here: every client sends its own WhoisFreaks key
 # (Authorization: Bearer <key>, X-API-Key header, or ?apiKey= query parameter).
 #
-# Start:
-#   docker compose -f deploy/docker-compose.yml up -d
+# Start, from the repository root. --build builds this checkout; without it Compose pulls the
+# image from Docker Hub, which can be older than the code here:
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#
+# Stop:
+#   docker compose -f deploy/docker-compose.yml down
 #
 # Point your MCP client at:
 #   http://localhost:3100/mcp          (local)
-#   https://your-domain/mcp            (production, behind Nginx/Caddy for HTTPS — see README)
+#   https://your-domain/mcp            (on a server, behind a reverse proxy such as Nginx or Caddy for HTTPS)
 
 services:
   whoisfreaks-mcp:
