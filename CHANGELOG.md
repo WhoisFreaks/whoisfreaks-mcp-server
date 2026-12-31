@@ -9,6 +9,7 @@
 - `reverseDnsLookup` takes `type=spf`, which finds the domains that publish an SPF policy or a part of it
 
 ### Changed
+- `domainDiscovery` uses `/v3.1/domain/typos`: each domain has a `variantType`, the kind of look-alike it is: `typo`, `keyboard_slip`, `homoglyph`, `added_word`, `other_extension` or `pattern_match`. The rest of the answer and the price stay the same
 - `dnsHistory` and `reverseDnsLookup` use `/v2.4/dns/historical` and `/v2.4/dns/reverse`: every record has its own `firstSeen` and `lastSeen`. Before, records last seen on the same day shared the dates of one of them, so a first seen date could belong to another record. `firstSeen` is null when the first day isn't known, and a `dnsHistory` page after the last one answers 404 instead of 400
 - `cnameDepth` of `dnsLookup` and `bulkDnsLookup` goes up to 15, as in the API, instead of 4. Both tools say what following aliases costs: 1 more credit for each further name reached, up to 9 at depth 15
 - The Release workflow skips forced pushes, which replace the history rather than add to it, and the push that creates the branch, which lists the whole history
