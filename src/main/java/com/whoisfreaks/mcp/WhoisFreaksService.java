@@ -337,7 +337,7 @@ public class WhoisFreaksService {
     }
 
     // =========================================================================
-    // Typosquatting APIs  (/v3.0/domain/typos, /v3.0/subdomains/typos)
+    // Typosquatting APIs  (/v3.1/domain/typos, /v3.0/subdomains/typos)
     // =========================================================================
 
     /**
@@ -352,7 +352,7 @@ public class WhoisFreaksService {
     }
 
     String domainTyposUrl(String keyword, String pattern, String pageToken, Integer fetchSize, Boolean includeCombos) {
-        String url = typosUrl("/v3.0/domain/typos", keyword, pattern, pageToken, fetchSize);
+        String url = typosUrl("/v3.1/domain/typos", keyword, pattern, pageToken, fetchSize);
         return Boolean.TRUE.equals(includeCombos) && notBlank(keyword) ? url + "&includeCombos=true" : url;
     }
 

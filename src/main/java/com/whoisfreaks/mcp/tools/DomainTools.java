@@ -295,9 +295,13 @@ public class DomainTools {
                         for its owner use liveWhoisLookup.
                         Costs 5 credits per page (100 domains by default), with or without includeCombos. A search can take up to
                         two minutes.
-                        Returns each domain with its creation, expiry and last-seen dates and whether it has been dropped, plus the
-                        total count. When there are more, the result has a nextPageToken: pass it as pageToken, with the same
-                        keyword or pattern, to get the next page. If you used includeCombos, send it again on every page.
+                        Returns each domain with its creation, expiry and last-seen dates, whether it has been dropped and its
+                        variantType, plus the total count. variantType is the kind of look-alike: typo (a misspelling),
+                        keyboard_slip (one letter swapped for the key beside it), homoglyph (looks like the brand, such as 0 for o
+                        or a Cyrillic letter in an xn-- name), added_word (the brand plus a word), other_extension (the exact name
+                        on any extension) or pattern_match (only matches the wildcards of the pattern). When there are more, the
+                        result has a nextPageToken: pass it as pageToken, with the same keyword or pattern, to get the next page.
+                        If you used includeCombos, send it again on every page.
                         """,
                         schema),
                 (context, request) -> {

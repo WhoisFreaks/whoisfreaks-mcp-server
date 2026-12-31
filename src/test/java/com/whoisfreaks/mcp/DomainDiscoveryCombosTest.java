@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** includeCombos of domainDiscovery: in the schema, read from the call, and sent only with a keyword. */
 class DomainDiscoveryCombosTest {
 
-    private static final String DOMAIN_URL = "https://api.whoisfreaks.com/v3.0/domain/typos?apiKey=test-key";
+    private static final String DOMAIN_URL = "https://api.whoisfreaks.com/v3.1/domain/typos?apiKey=test-key";
     private static final String SUBDOMAIN_URL = "https://api.whoisfreaks.com/v3.0/subdomains/typos?apiKey=test-key";
 
     private final WhoisFreaksService service = new WhoisFreaksService("test-key");
